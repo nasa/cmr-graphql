@@ -193,6 +193,9 @@ input GranulesInput {
   "Polygon points are provided in counter-clockwise order. The last point should match the first point to close the polygon. The values are listed comma separated in longitude latitude order, i.e. lon1, lat1, lon2, lat2, lon3, lat3, and so on."
   polygon: [String]
 
+  "Find granules matching any of the 'project' param values. The 'project' here refers to the short name of the project (campaign) the granules were collected for."
+  project: [String]
+
   "Search for granules using the provider parameter."
   provider: [String]
 
