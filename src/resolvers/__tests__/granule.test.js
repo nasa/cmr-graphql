@@ -219,6 +219,45 @@ describe('Granule', () => {
       })
     })
 
+    test('granules filtered by project', async () => {
+      nock(/example-cmr/)
+        .defaultReplyHeaders({
+          'CMR-Took': 7,
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        })
+        .get('/search/granules.json?page_size=2&project[]=ABoVE&project[]=BioSCape')
+        .reply(200, {
+          feed: {
+            entry: [{
+              id: 'G100000-EDSC'
+            }]
+          }
+        })
+
+      const response = await server.executeOperation({
+        variables: {},
+        query: `{
+          granules(params: { limit: 2, project: ["ABoVE", "BioSCape"] }) {
+            items {
+              conceptId
+            }
+          }
+        }`
+      }, {
+        contextValue
+      })
+
+      const { data } = response.body.singleResult
+
+      expect(data).toEqual({
+        granules: {
+          items: [{
+            conceptId: 'G100000-EDSC'
+          }]
+        }
+      })
+    })
+
     describe('when a cursor is provided and a sub query is made', () => {
       test('it does not pass the search-after header to the sub query', async () => {
         nock(/example-cmr/)
