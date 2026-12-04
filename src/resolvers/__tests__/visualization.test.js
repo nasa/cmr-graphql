@@ -129,9 +129,7 @@ describe('Visualization', () => {
                   WorldviewSubtitle: 'Terra / MODIS'
                 },
                 ProductMetadata: {
-                  ParameterUnits: [
-                    null
-                  ],
+                  ParameterUnits: ['N/A'],
                   InternalIdentifier: 'MODIS_Terra_CorrectedReflectance_TrueColor',
                   SourceDatasets: [
                     'C1000000001-EARTHDATA'
@@ -140,15 +138,6 @@ describe('Visualization', () => {
                   RepresentingDatasets: [
                     'C1000000001-EARTHDATA'
                   ],
-                  'wmts:Dimension': {
-                    Identifier: 'Time',
-                    UOM: 'ISO8601',
-                    Default: '2023-12-31',
-                    Current: true,
-                    Value: [
-                      '2002-05-01/2023-12-31/P1D'
-                    ]
-                  },
                   OrbitDirection: [
                     'descending'
                   ],
@@ -157,17 +146,12 @@ describe('Visualization', () => {
                     'reflectance'
                   ],
                   AscendingOrDescending: 'Both',
-                  Daynight: [
-                    'day'
-                  ],
+                  Daynight: 'Day',
                   NativeSpatialCoverage: [
                     -90,
                     -180,
                     90,
                     180
-                  ],
-                  'wmts:Format': [
-                    'image/jpeg'
                   ],
                   UpdateInterval: 180,
                   OrbitTracks: [
@@ -175,15 +159,6 @@ describe('Visualization', () => {
                   ],
                   LayerPeriod: 'Daily',
                   Ongoing: true,
-                  'ows:Metadata': [
-                    {
-                      'xlink:Href': 'https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_Corrected_Reflectance_TrueColor.xml',
-                      'xlink:Role': 'http://earthdata.nasa.gov/gibs/metadata-type/colormap/1.3',
-                      'xlink:Title': 'GIBS Color Map: Data - RGB Mapping',
-                      'xlink:Type': 'simple'
-                    }
-                  ],
-                  'ows:Identifier': 'MODIS_Terra_CorrectedReflectance_TrueColor',
                   WGS84SpatialCoverage: [
                     -90,
                     -180,
@@ -194,21 +169,48 @@ describe('Visualization', () => {
                   ColorMap: 'MODIS_Corrected_Reflectance_TrueColor',
                   DataDayBreak: '00:00:00Z',
                   VisualizationLatency: '4 hours',
-                  'wmts:TileMatrixSetLink': {
-                    TileMatrixSet: '250m'
-                  },
                   RetentionPeriod: 365
                 }
               },
               Generation: {
-                SourceProjection: 'EPSG:4326',
-                SourceResolution: 'Native',
-                SourceFormat: 'GeoTIFF',
-                SourceColorModel: 'Full-Color RGB',
-                SourceCoverage: 'Granule',
-                OutputProjection: 'EPSG:4326',
-                OutputResolution: '250m',
-                OutputFormat: 'JPEG'
+                BrowseImage: {
+                  VariableName: 'reflectance',
+                  SourceCRS: 'EPSG:4326',
+                  OutputCRS: 'EPSG:4326',
+                  ColormapURL: 'https://gibs.earthdata.nasa.gov/colormaps',
+                  QualityFlagVariableName: 'quality_flag',
+                  QualityFlagFiltering: 'quality_flag == 0',
+                  ScaleExtent: {
+                    x: {
+                      min: -180,
+                      max: 180
+                    },
+                    y: {
+                      min: -90,
+                      max: 90
+                    }
+                  },
+                  ScaleSize: {
+                    x: 0.01,
+                    y: 0.01
+                  },
+                  InterpolationMethod: 'nearest',
+                  OutputHeight: 1800,
+                  OutputWidth: 3600,
+                  OutputFormat: 'image/png',
+                  Services: ['S1000000001-EDSC'],
+                  BandRecombination: [1, 4, 3]
+                },
+                MRF: {
+                  SourceProjection: 'EPSG:4326',
+                  SourceResolution: 'Native',
+                  SourceFormat: 'GeoTIFF',
+                  SourceColorModel: 'Full-Color RGB',
+                  SourceCoverage: 'Granule',
+                  OutputProjection: 'EPSG:4326',
+                  OutputResolution: '250m',
+                  OutputFormat: 'JPEG'
+                }
               },
               Description: 'MODIS Terra Corrected Reflectance True Color imagery shows land surface, ocean and atmospheric features by combining three different channels (bands) of the sensor data. The image has been enhanced through processing, including atmospheric correction for aerosols, to improve the visual depiction of the land surface while maintaining realistic colors.',
               Subtitle: 'Terra / MODIS',
@@ -261,6 +263,7 @@ describe('Visualization', () => {
             count
             items {
               conceptId
+              conceptIds
               description
               generation
               identifier
@@ -304,16 +307,54 @@ describe('Visualization', () => {
           count: 1,
           items: [{
             conceptId: 'VIS100000-EDSC',
+            conceptIds: [{
+              type: 'STD',
+              value: 'C1000000001-EARTHDATA',
+              dataCenter: 'MODAPS',
+              shortName: 'MODIS_Terra_CorrectedReflectance',
+              title: 'MODIS/Terra Corrected Reflectance True Color',
+              version: '6.1'
+            }],
             description: 'MODIS Terra Corrected Reflectance True Color imagery shows land surface, ocean and atmospheric features by combining three different channels (bands) of the sensor data. The image has been enhanced through processing, including atmospheric correction for aerosols, to improve the visual depiction of the land surface while maintaining realistic colors.',
             generation: {
-              sourceProjection: 'EPSG:4326',
-              sourceResolution: 'Native',
-              sourceFormat: 'GeoTIFF',
-              sourceColorModel: 'Full-Color RGB',
-              sourceCoverage: 'Granule',
-              outputProjection: 'EPSG:4326',
-              outputResolution: '250m',
-              outputFormat: 'JPEG'
+              browseImage: {
+                variableName: 'reflectance',
+                sourceCrs: 'EPSG:4326',
+                outputCrs: 'EPSG:4326',
+                colormapUrl: 'https://gibs.earthdata.nasa.gov/colormaps',
+                qualityFlagVariableName: 'quality_flag',
+                qualityFlagFiltering: 'quality_flag == 0',
+                scaleExtent: {
+                  x: {
+                    min: -180,
+                    max: 180
+                  },
+                  y: {
+                    min: -90,
+                    max: 90
+                  }
+                },
+                scaleSize: {
+                  x: 0.01,
+                  y: 0.01
+                },
+                interpolationMethod: 'nearest',
+                outputHeight: 1800,
+                outputWidth: 3600,
+                outputFormat: 'image/png',
+                services: ['S1000000001-EDSC'],
+                bandRecombination: [1, 4, 3]
+              },
+              mrf: {
+                sourceProjection: 'EPSG:4326',
+                sourceResolution: 'Native',
+                sourceFormat: 'GeoTIFF',
+                sourceColorModel: 'Full-Color RGB',
+                sourceCoverage: 'Granule',
+                outputProjection: 'EPSG:4326',
+                outputResolution: '250m',
+                outputFormat: 'JPEG'
+              }
             },
             identifier: 'MODIS_Terra_CorrectedReflectance_TrueColor',
             metadataSpecification: {
@@ -375,42 +416,26 @@ describe('Visualization', () => {
                 worldviewSubtitle: 'Terra / MODIS'
               },
               productMetadata: {
-                parameterUnits: [null],
+                parameterUnits: ['N/A'],
                 internalIdentifier: 'MODIS_Terra_CorrectedReflectance_TrueColor',
                 sourceDatasets: ['C1000000001-EARTHDATA'],
                 temporalCoverage: '2002-05-01/P1D',
                 representingDatasets: ['C1000000001-EARTHDATA'],
-                'wmts:dimension': {
-                  identifier: 'Time',
-                  uom: 'ISO8601',
-                  default: '2023-12-31',
-                  current: true,
-                  value: ['2002-05-01/2023-12-31/P1D']
-                },
                 orbitDirection: ['descending'],
                 measurement: 'Corrected Reflectance',
                 scienceParameters: ['reflectance'],
                 ascendingOrDescending: 'Both',
-                daynight: ['day'],
+                daynight: 'Day',
                 nativeSpatialCoverage: [-90, -180, 90, 180],
-                'wmts:format': ['image/jpeg'],
                 updateInterval: 180,
                 orbitTracks: ['OrbitTracks_Terra_Descending'],
                 layerPeriod: 'Daily',
                 ongoing: true,
-                'ows:metadata': [{
-                  'xlink:href': 'https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_Corrected_Reflectance_TrueColor.xml',
-                  'xlink:role': 'http://earthdata.nasa.gov/gibs/metadata-type/colormap/1.3',
-                  'xlink:title': 'GIBS Color Map: Data - RGB Mapping',
-                  'xlink:type': 'simple'
-                }],
-                'ows:identifier': 'MODIS_Terra_CorrectedReflectance_TrueColor',
                 wgs84SpatialCoverage: [-90, -180, 90, 180],
                 granuleOrComposite: 'Granule',
                 colorMap: 'MODIS_Corrected_Reflectance_TrueColor',
                 dataDayBreak: '00:00:00Z',
                 visualizationLatency: '4 hours',
-                'wmts:tileMatrixSetLink': { tileMatrixSet: '250m' },
                 retentionPeriod: 365
               }
             },
@@ -477,54 +502,68 @@ describe('Visualization', () => {
                   WorldviewSubtitle: 'Terra / MODIS'
                 },
                 ProductMetadata: {
-                  ParameterUnits: [null],
+                  ParameterUnits: ['N/A'],
                   InternalIdentifier: 'MODIS_Terra_CorrectedReflectance_TrueColor',
                   SourceDatasets: ['C1000000001-EARTHDATA'],
                   TemporalCoverage: '2002-05-01/P1D',
                   RepresentingDatasets: ['C1000000001-EARTHDATA'],
-                  'wmts:Dimension': {
-                    Identifier: 'Time',
-                    UOM: 'ISO8601',
-                    Default: '2023-12-31',
-                    Current: true,
-                    Value: ['2002-05-01/2023-12-31/P1D']
-                  },
                   OrbitDirection: ['descending'],
                   Measurement: 'Corrected Reflectance',
                   ScienceParameters: ['reflectance'],
                   AscendingOrDescending: 'Both',
-                  Daynight: ['day'],
+                  Daynight: 'Day',
                   NativeSpatialCoverage: [-90, -180, 90, 180],
-                  'wmts:Format': ['image/jpeg'],
                   UpdateInterval: 180,
                   OrbitTracks: ['OrbitTracks_Terra_Descending'],
                   LayerPeriod: 'Daily',
                   Ongoing: true,
-                  'ows:Metadata': [{
-                    'xlink:Href': 'https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_Corrected_Reflectance_TrueColor.xml',
-                    'xlink:Role': 'http://earthdata.nasa.gov/gibs/metadata-type/colormap/1.3',
-                    'xlink:Title': 'GIBS Color Map: Data - RGB Mapping',
-                    'xlink:Type': 'simple'
-                  }],
-                  'ows:Identifier': 'MODIS_Terra_CorrectedReflectance_TrueColor',
                   WGS84SpatialCoverage: [-90, -180, 90, 180],
                   GranuleOrComposite: 'Granule',
                   ColorMap: 'MODIS_Corrected_Reflectance_TrueColor',
                   DataDayBreak: '00:00:00Z',
                   VisualizationLatency: '4 hours',
-                  'wmts:TileMatrixSetLink': { TileMatrixSet: '250m' },
                   RetentionPeriod: 365
                 }
               },
               Generation: {
-                SourceProjection: 'EPSG:4326',
-                SourceResolution: 'Native',
-                SourceFormat: 'GeoTIFF',
-                SourceColorModel: 'Full-Color RGB',
-                SourceCoverage: 'Granule',
-                OutputProjection: 'EPSG:4326',
-                OutputResolution: '250m',
-                OutputFormat: 'JPEG'
+                BrowseImage: {
+                  VariableName: 'reflectance',
+                  SourceCRS: 'EPSG:4326',
+                  OutputCRS: 'EPSG:4326',
+                  ColormapURL: 'https://gibs.earthdata.nasa.gov/colormaps',
+                  QualityFlagVariableName: 'quality_flag',
+                  QualityFlagFiltering: 'quality_flag == 0',
+                  ScaleExtent: {
+                    x: {
+                      min: -180,
+                      max: 180
+                    },
+                    y: {
+                      min: -90,
+                      max: 90
+                    }
+                  },
+                  ScaleSize: {
+                    x: 0.01,
+                    y: 0.01
+                  },
+                  InterpolationMethod: 'nearest',
+                  OutputHeight: 1800,
+                  OutputWidth: 3600,
+                  OutputFormat: 'image/png',
+                  Services: ['S1000000001-EDSC'],
+                  BandRecombination: [1, 4, 3]
+                },
+                MRF: {
+                  SourceProjection: 'EPSG:4326',
+                  SourceResolution: 'Native',
+                  SourceFormat: 'GeoTIFF',
+                  SourceColorModel: 'Full-Color RGB',
+                  SourceCoverage: 'Granule',
+                  OutputProjection: 'EPSG:4326',
+                  OutputResolution: '250m',
+                  OutputFormat: 'JPEG'
+                }
               },
               Description: 'MODIS Terra Corrected Reflectance True Color imagery shows land surface, ocean and atmospheric features by combining three different channels (bands) of the sensor data. The image has been enhanced through processing, including atmospheric correction for aerosols, to improve the visual depiction of the land surface while maintaining realistic colors.',
               Subtitle: 'Terra / MODIS',

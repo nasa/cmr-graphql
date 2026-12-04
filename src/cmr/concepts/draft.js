@@ -206,16 +206,6 @@ export default class Draft extends Concept {
       }
     }
 
-    if (ummName === 'Visualization') {
-      // ConceptIds is currently required for UMM-Vis, but will be removed in the future.
-      // For now, we will add a dummy value to satisfy the CMR validations.
-      // This will be removed when the field is removed from the schema.
-      paramsToIngest.ConceptIds = [{
-        Type: 'STD',
-        Value: 'C12345-GRAPHQL'
-      }]
-    }
-
     if (ummName === 'Citation') {
       paramsToIngest.MetadataSpecification = {
         URL: `https://cdn.earthdata.nasa.gov/generics/citation/v${ummCitationVersion}`,

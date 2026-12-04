@@ -2,6 +2,9 @@ type Visualization {
   "The unique concept id assigned to the visualization."
   conceptId: String!
 
+  "Which CMR datasets are represented by the visualization."
+  conceptIds: JSON
+
   "A human readable description of the visualization written using HTML notation for advanced text.  The goal is to create descriptions for the science-minded public that may have an interest in finding out what the visualization shows, why it’s important, how it was created, etc..."
   description: String
 
