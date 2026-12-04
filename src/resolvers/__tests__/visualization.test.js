@@ -174,7 +174,7 @@ describe('Visualization', () => {
               },
               Generation: {
                 BrowseImage: {
-                  VariableNAme: 'reflectance',
+                  VariableName: 'reflectance',
                   SourceCRS: 'EPSG:4326',
                   OutputCRS: 'EPSG:4326',
                   ColormapURL: 'https://gibs.earthdata.nasa.gov/colormaps',
@@ -527,7 +527,7 @@ describe('Visualization', () => {
               },
               Generation: {
                 BrowseImage: {
-                  VariableNAme: 'reflectance',
+                  VariableName: 'reflectance',
                   SourceCRS: 'EPSG:4326',
                   OutputCRS: 'EPSG:4326',
                   ColormapURL: 'https://gibs.earthdata.nasa.gov/colormaps',
