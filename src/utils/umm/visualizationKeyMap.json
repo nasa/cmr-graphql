@@ -7,6 +7,7 @@
   "ummKeyMappings": {
     "associationDetails": "meta.association-details",
     "conceptId": "meta.concept-id",
+    "conceptIds": "umm.ConceptIds",
     "description": "umm.Description",
     "generation": "umm.Generation",
     "identifier": "umm.Identifier",
