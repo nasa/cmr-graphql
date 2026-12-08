@@ -70,17 +70,18 @@ export const cmrGraphDb = async ({
     response: responseInterceptor
   } = interceptors
 
-  // Intercept the request to inject timing information
+  // Intercept the request to inject timing information. The start time is kept on the config, not
+  // in a header: an array header is sent as duplicate keys, which Neptune rejects with IAM auth on
   requestInterceptor.use((config) => {
     // eslint-disable-next-line no-param-reassign
-    config.headers['request-startTime'] = process.hrtime()
+    config.requestStartTime = process.hrtime()
 
     return config
   })
 
   responseInterceptor.use((response) => {
     // Determine total time to complete this request
-    const start = response.config.headers['request-startTime']
+    const start = response.config.requestStartTime
     const end = process.hrtime(start)
     const milliseconds = Math.round((end[0] * 1000) + (end[1] / 1000000))
 
