@@ -9,6 +9,8 @@ describe('cmrGraphDb', () => {
   const OLD_ENV = process.env
 
   beforeEach(() => {
+    vi.restoreAllMocks()
+
     process.env = { ...OLD_ENV }
 
     process.env.graphdbHost = 'http://example-graphdb.com'
@@ -55,6 +57,9 @@ describe('cmrGraphDb', () => {
         mock: 'result'
       })
 
+      // A lost start time shows up as hours
+      expect(requestDuration).toBeLessThan(10000)
+
       expect(consoleMock).toBeCalledWith(
         `Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: ${requestDuration} ms]`
       )
@@ -93,6 +98,9 @@ describe('cmrGraphDb', () => {
       expect(data).toEqual({
         mock: 'result'
       })
+
+      // A lost start time shows up as hours
+      expect(requestDuration).toBeLessThan(10000)
 
       expect(consoleMock).toBeCalledWith(
         `Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: ${requestDuration} ms]`
@@ -211,6 +219,7 @@ describe('cmrGraphDb', () => {
       const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest').mockResolvedValue({
         authorization: 'AWS4-HMAC-SHA256 mock-authorization',
         host: 'example-graphdb.com:8182',
+        'x-amz-content-sha256': 'mock-content-sha256',
         'x-amz-date': '20261208T000000Z',
         'x-amz-security-token': 'mock-session-token'
       })
@@ -219,6 +228,8 @@ describe('cmrGraphDb', () => {
         reqheaders: {
           authorization: 'AWS4-HMAC-SHA256 mock-authorization',
           'Client-Id': 'eed-test-graphql',
+          host: 'example-graphdb.com:8182',
+          'x-amz-content-sha256': 'mock-content-sha256',
           'x-amz-date': '20261208T000000Z',
           'x-amz-security-token': 'mock-session-token'
         },
@@ -248,6 +259,32 @@ describe('cmrGraphDb', () => {
         body: 'mock query',
         url: 'http://example-graphdb.com:8182/gremlin'
       })
+    })
+  })
+
+  describe('when the request cannot be signed', () => {
+    beforeEach(() => {
+      process.env.graphdbIamAuth = 'true'
+    })
+
+    test('logs the error', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      vi.spyOn(signGraphDbRequest, 'signGraphDbRequest').mockRejectedValue(new Error('Could not load credentials from any providers'))
+
+      await expect(cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql',
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        },
+        query: 'mock query'
+      })).rejects.toThrow('Could not load credentials from any providers')
+
+      expect(consoleMock).toHaveBeenCalledTimes(1)
+      expect(consoleMock).toBeCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] could not be signed: Could not load credentials from any providers'
+      )
     })
   })
 
