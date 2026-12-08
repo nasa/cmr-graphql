@@ -221,7 +221,9 @@ describe('cmrGraphDb', () => {
           'Client-Id': 'eed-test-graphql',
           'x-amz-date': '20261208T000000Z',
           'x-amz-security-token': 'mock-session-token'
-        }
+        },
+        // An array header is sent as duplicate keys, which Neptune rejects when IAM auth is on
+        badheaders: ['request-startTime']
       })
         .post('/gremlin', 'mock query')
         .reply(200, {
@@ -256,7 +258,7 @@ describe('cmrGraphDb', () => {
       const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest')
 
       nock(/example-graphdb/, {
-        badheaders: ['authorization', 'x-amz-date']
+        badheaders: ['authorization', 'x-amz-date', 'request-startTime']
       })
         .post(() => true)
         .reply(200, {
