@@ -1,7 +1,5 @@
 import { fromNodeProviderChain, fromTemporaryCredentials } from '@aws-sdk/credential-providers'
 
-import { resetGraphDbCredentials, signGraphDbRequest } from '../signGraphDbRequest'
-
 vi.mock('@aws-sdk/credential-providers', () => ({
   fromNodeProviderChain: vi.fn(),
   fromTemporaryCredentials: vi.fn()
@@ -10,31 +8,48 @@ vi.mock('@aws-sdk/credential-providers', () => ({
 const url = 'https://example-graphdb.com:8182/gremlin'
 const body = JSON.stringify({ gremlin: 'g.V().limit(1)' })
 
+// Worked out separately with botocore's SigV4Auth for the same request, credentials and time
+const expectedHeaders = {
+  authorization: 'AWS4-HMAC-SHA256 Credential=MOCKACCESSKEYID/20261208/us-west-2/neptune-db/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-amz-security-token, Signature=9b966a73c32557d9105aebb3af506ae901ba9b223a228dd03a0f447a3b66d6eb',
+  host: 'example-graphdb.com:8182',
+  'x-amz-content-sha256': '402f9dd712016ef96695858b061532cdb66a100dfa3b0ea73aa61867f60499ac',
+  'x-amz-date': '20261208T000000Z',
+  'x-amz-security-token': 'mock-session-token'
+}
+
 describe('signGraphDbRequest', () => {
   const OLD_ENV = process.env
 
   let provider
+  let signGraphDbRequest
 
-  beforeEach(() => {
-    process.env = { ...OLD_ENV }
-    process.env.AWS_REGION = 'us-east-1'
-
-    resetGraphDbCredentials()
+  beforeEach(async () => {
+    vi.restoreAllMocks()
     vi.clearAllMocks()
-    vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+    process.env = { ...OLD_ENV }
+    process.env.AWS_REGION = 'us-west-2'
+
+    vi.setSystemTime(new Date('2026-12-08T00:00:00Z'))
 
     provider = vi.fn().mockResolvedValue({
       accessKeyId: 'MOCKACCESSKEYID',
       secretAccessKey: 'mock-secret-access-key',
       sessionToken: 'mock-session-token',
-      expiration: new Date(Date.now() + (60 * 60 * 1000))
+      expiration: new Date('2026-12-08T01:00:00Z')
     })
 
     fromTemporaryCredentials.mockReturnValue(provider)
     fromNodeProviderChain.mockReturnValue(provider)
+
+    // A fresh module each time, so no credentials are cached from another test
+    vi.resetModules();
+    ({ signGraphDbRequest } = await import('../signGraphDbRequest'))
   })
 
   afterEach(() => {
+    vi.useRealTimers()
+
     process.env = OLD_ENV
   })
 
@@ -44,10 +59,14 @@ describe('signGraphDbRequest', () => {
     })
 
     test('assumes the role and signs the request for neptune-db', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       const headers = await signGraphDbRequest({
         body,
         url
       })
+
+      expect(headers).toEqual(expectedHeaders)
 
       expect(fromTemporaryCredentials).toHaveBeenCalledTimes(1)
       expect(fromTemporaryCredentials).toHaveBeenCalledWith({
@@ -56,37 +75,18 @@ describe('signGraphDbRequest', () => {
           RoleSessionName: 'cmr-graphql',
           DurationSeconds: 3600
         },
-        clientConfig: { region: 'us-east-1' }
+        clientConfig: { region: 'us-west-2' }
       })
 
       expect(fromNodeProviderChain).toHaveBeenCalledTimes(0)
 
-      expect(headers.host).toEqual('example-graphdb.com:8182')
-      expect(headers['x-amz-security-token']).toEqual('mock-session-token')
-      expect(headers['x-amz-date']).toMatch(/^\d{8}T\d{6}Z$/)
-      expect(headers.authorization).toMatch(
-        /^AWS4-HMAC-SHA256 Credential=MOCKACCESSKEYID\/\d{8}\/us-east-1\/neptune-db\/aws4_request, SignedHeaders=[^,]*host[^,]*, Signature=[0-9a-f]{64}$/
-      )
-
-      expect(console.log).toBeCalledWith('Fetched GraphDB signing credentials [role: arn:aws:iam::123456789012:role/graphdb-graphql-read-test]')
-    })
-
-    test('signs a different body with a different signature', async () => {
-      const first = await signGraphDbRequest({
-        body,
-        url
-      })
-      const second = await signGraphDbRequest({
-        body: JSON.stringify({ gremlin: 'g.V().limit(2)' }),
-        url
-      })
-
-      const signatureOf = ({ authorization }) => authorization.split('Signature=')[1]
-
-      expect(signatureOf(first)).not.toEqual(signatureOf(second))
+      expect(consoleMock).toHaveBeenCalledTimes(1)
+      expect(consoleMock).toBeCalledWith('Fetched GraphDB signing credentials [role: arn:aws:iam::123456789012:role/graphdb-graphql-read-test]')
     })
 
     test('reuses the credentials until they are about to expire', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       await signGraphDbRequest({
         body,
         url
@@ -101,12 +101,81 @@ describe('signGraphDbRequest', () => {
       expect(provider).toHaveBeenCalledTimes(1)
     })
 
+    test('shares one credential fetch between requests that arrive together', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      const signed = await Promise.all([
+        signGraphDbRequest({
+          body,
+          url
+        }),
+        signGraphDbRequest({
+          body,
+          url
+        })
+      ])
+
+      expect(signed).toEqual([expectedHeaders, expectedHeaders])
+
+      expect(provider).toHaveBeenCalledTimes(1)
+      expect(consoleMock).toHaveBeenCalledTimes(1)
+    })
+
+    test('fetches the credentials again after a failed fetch', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      provider.mockRejectedValueOnce(new Error('Access denied'))
+
+      await expect(signGraphDbRequest({
+        body,
+        url
+      })).rejects.toThrow('Access denied')
+
+      const headers = await signGraphDbRequest({
+        body,
+        url
+      })
+
+      expect(headers).toEqual(expectedHeaders)
+      expect(provider).toHaveBeenCalledTimes(2)
+    })
+
+    test('signs with the cached credentials when a refresh fails before they expire', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      provider.mockResolvedValueOnce({
+        accessKeyId: 'MOCKACCESSKEYID',
+        secretAccessKey: 'mock-secret-access-key',
+        sessionToken: 'mock-session-token',
+        expiration: new Date('2026-12-08T00:04:00Z')
+      })
+
+      provider.mockRejectedValueOnce(new Error('Rate exceeded'))
+
+      await signGraphDbRequest({
+        body,
+        url
+      })
+
+      const headers = await signGraphDbRequest({
+        body,
+        url
+      })
+
+      expect(headers).toEqual(expectedHeaders)
+      expect(provider).toHaveBeenCalledTimes(2)
+
+      expect(consoleMock).toBeCalledWith('Could not refresh GraphDB signing credentials, signing with the cached ones: Rate exceeded')
+    })
+
     test('fetches new credentials when the cached ones are about to expire', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       provider.mockResolvedValueOnce({
         accessKeyId: 'EXPIRINGACCESSKEYID',
         secretAccessKey: 'mock-secret-access-key',
         sessionToken: 'mock-session-token',
-        expiration: new Date(Date.now() + (60 * 1000))
+        expiration: new Date('2026-12-08T00:01:00Z')
       })
 
       await signGraphDbRequest({
@@ -120,52 +189,60 @@ describe('signGraphDbRequest', () => {
       })
 
       expect(provider).toHaveBeenCalledTimes(2)
-      expect(headers.authorization).toContain('Credential=MOCKACCESSKEYID/')
+      expect(headers).toEqual(expectedHeaders)
     })
   })
 
   describe('when graphdbRoleArn is not set', () => {
     test('signs with the default credentials', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       const headers = await signGraphDbRequest({
         body,
         url
       })
 
+      expect(headers).toEqual(expectedHeaders)
+
       expect(fromNodeProviderChain).toHaveBeenCalledTimes(1)
       expect(fromTemporaryCredentials).toHaveBeenCalledTimes(0)
 
-      expect(headers.authorization).toContain('/us-east-1/neptune-db/aws4_request')
-
-      expect(console.log).toBeCalledWith('Fetched GraphDB signing credentials [role: default credentials]')
+      expect(consoleMock).toBeCalledWith('Fetched GraphDB signing credentials [role: default credentials]')
     })
   })
 
   describe('when AWS_REGION is not set', () => {
     test('signs for us-east-1', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       delete process.env.AWS_REGION
 
-      const headers = await signGraphDbRequest({
+      const { authorization } = await signGraphDbRequest({
         body,
         url
       })
 
-      expect(headers.authorization).toContain('/us-east-1/neptune-db/aws4_request')
+      expect(authorization).toContain('Credential=MOCKACCESSKEYID/20261208/us-east-1/neptune-db/aws4_request')
     })
   })
 
   describe('when the url has no port', () => {
     test('signs the host without a port', async () => {
-      const headers = await signGraphDbRequest({
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      const { host } = await signGraphDbRequest({
         body,
         url: 'https://example-graphdb.com/gremlin'
       })
 
-      expect(headers.host).toEqual('example-graphdb.com')
+      expect(host).toEqual('example-graphdb.com')
     })
   })
 
   describe('when the credentials have no expiration', () => {
     test('reuses them', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       provider.mockResolvedValue({
         accessKeyId: 'MOCKACCESSKEYID',
         secretAccessKey: 'mock-secret-access-key'

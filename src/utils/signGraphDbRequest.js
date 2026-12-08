@@ -8,14 +8,7 @@ const REFRESH_MARGIN_MS = 5 * 60 * 1000
 
 let credentialProvider
 let cachedCredentials
-
-/**
- * Clears the cached credential provider and credentials, used by tests
- */
-export const resetGraphDbCredentials = () => {
-  credentialProvider = undefined
-  cachedCredentials = undefined
-}
+let pendingCredentials
 
 /**
  * Returns AWS credentials for signing GraphDB requests. With graphdbRoleArn set, the read only
@@ -48,9 +41,33 @@ const getCredentials = async () => {
     && expiration.getTime() - Date.now() < REFRESH_MARGIN_MS
 
   if (!cachedCredentials || expiresSoon) {
-    cachedCredentials = await credentialProvider()
+    // Requests that arrive together share one fetch, instead of each assuming the role
+    if (!pendingCredentials) {
+      pendingCredentials = credentialProvider()
+        .then((credentials) => {
+          cachedCredentials = credentials
 
-    console.log(`Fetched GraphDB signing credentials [role: ${graphdbRoleArn || 'default credentials'}]`)
+          console.log(`Fetched GraphDB signing credentials [role: ${graphdbRoleArn || 'default credentials'}]`)
+
+          return credentials
+        })
+        .finally(() => {
+          pendingCredentials = undefined
+        })
+    }
+
+    try {
+      return await pendingCredentials
+    } catch (error) {
+      // Credentials that haven't expired still sign, and the next request tries the refresh again
+      if (cachedCredentials?.expiration?.getTime() > Date.now()) {
+        console.log(`Could not refresh GraphDB signing credentials, signing with the cached ones: ${error.message}`)
+
+        return cachedCredentials
+      }
+
+      throw error
+    }
   }
 
   return cachedCredentials
