@@ -44,13 +44,22 @@ export const cmrGraphDb = async ({
 
   const url = `${graphdbHost}:${graphdbPort}${graphdbPath.trim().length > 0 ? `/${graphdbPath}` : ''}`
 
-  // The query is already a JSON string, so axios sends exactly the body that was signed
-  const signedHeaders = graphdbIamAuth === 'true'
-    ? await signGraphDbRequest({
-      body: query,
-      url
-    })
-    : {}
+  let signedHeaders = {}
+
+  if (graphdbIamAuth === 'true') {
+    try {
+      // The query is already a JSON string, so axios sends exactly the body that was signed
+      signedHeaders = await signGraphDbRequest({
+        body: query,
+        url
+      })
+    } catch (error) {
+      // Logged here, the request interceptors never see a failure before the request is made
+      console.log(`Request ${requestId} from ${clientId} to [graphdb conceptId: ${conceptId}] could not be signed: ${error.message}`)
+
+      throw error
+    }
+  }
 
   const requestConfiguration = {
     data: query,
