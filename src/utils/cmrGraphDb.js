@@ -2,15 +2,17 @@ import axios from 'axios'
 
 import { downcaseKeys } from './downcaseKeys'
 import { pickIgnoringCase } from './pickIgnoringCase'
+import { signGraphDbRequest } from './signGraphDbRequest'
 
 /**
- * Make a request to CMR and return the promise.
+ * Make a request to CMR GraphDB and return the promise. When graphdbIamAuth is 'true' the request
+ * is signed with AWS Signature Version 4, which Neptune requires when IAM authentication is on.
  * @param {Object} params
  * @param {String} params.conceptId Concept ID that is being searched on.
  * @param {Object} params.headers Headers to send to CMR.
  * @param {String} params.query GraphDB query to search with.
  */
-export const cmrGraphDb = ({
+export const cmrGraphDb = async ({
   conceptId,
   headers,
   query
@@ -33,11 +35,31 @@ export const cmrGraphDb = ({
     'cmr-request-id': requestId
   } = downcaseKeys(permittedHeaders)
 
+  const {
+    graphdbHost,
+    graphdbIamAuth,
+    graphdbPath,
+    graphdbPort
+  } = process.env
+
+  const url = `${graphdbHost}:${graphdbPort}${graphdbPath.trim().length > 0 ? `/${graphdbPath}` : ''}`
+
+  // The query is already a JSON string, so axios sends exactly the body that was signed
+  const signedHeaders = graphdbIamAuth === 'true'
+    ? await signGraphDbRequest({
+      body: query,
+      url
+    })
+    : {}
+
   const requestConfiguration = {
     data: query,
-    headers: permittedHeaders,
+    headers: {
+      ...permittedHeaders,
+      ...signedHeaders
+    },
     method: 'POST',
-    url: `${process.env.graphdbHost}:${process.env.graphdbPort}${process.env.graphdbPath.trim().length > 0 ? `/${process.env.graphdbPath}` : ''}`
+    url
   }
 
   // Interceptors require an instance of axios
@@ -67,6 +89,15 @@ export const cmrGraphDb = ({
     console.log(`Request ${requestId} from ${clientId} to [graphdb conceptId: ${conceptId}] completed external request in [observed: ${milliseconds} ms]`)
 
     return response
+  }, (error) => {
+    // Log GraphDB failures here, GraphQL masks them as unknown errors in the response
+    const { response = {} } = error
+    const { data = {}, status } = response
+    const { code, detailedMessage } = data
+
+    console.log(`Request ${requestId} from ${clientId} to [graphdb conceptId: ${conceptId}] failed [status: ${status}, code: ${code}]: ${detailedMessage || error.message}`)
+
+    return Promise.reject(error)
   })
 
   return instance.request(requestConfiguration)

@@ -3,6 +3,7 @@ import nock from 'nock'
 import { cmrGraphDb } from '../cmrGraphDb'
 import { downcaseKeys } from '../downcaseKeys'
 import * as getUserPermittedGroups from '../getUserPermittedGroups'
+import * as signGraphDbRequest from '../signGraphDbRequest'
 
 describe('cmrGraphDb', () => {
   const OLD_ENV = process.env
@@ -122,6 +123,159 @@ describe('cmrGraphDb', () => {
       })
 
       await expect(response).rejects.toThrow()
+    })
+
+    test('logs the failure', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      nock(/example-graphdb/)
+        .post(() => true)
+        .reply(500, {
+          errors: ['HTTP Error']
+        })
+
+      await expect(cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql',
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        },
+        query: 'mock query'
+      })).rejects.toThrow()
+
+      expect(consoleMock).toBeCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: 500, code: undefined]: Request failed with status code 500'
+      )
+    })
+  })
+
+  describe('when Neptune denies the request', () => {
+    test('logs the Neptune error code and message', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      nock(/example-graphdb/)
+        .post(() => true)
+        .reply(403, {
+          code: 'AccessDeniedException',
+          detailedMessage: 'Missing Authentication Token',
+          requestId: 'mock-neptune-request-id'
+        })
+
+      await expect(cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql',
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        },
+        query: 'mock query'
+      })).rejects.toThrow()
+
+      expect(consoleMock).toBeCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: 403, code: AccessDeniedException]: Missing Authentication Token'
+      )
+    })
+  })
+
+  describe('when the request does not reach Neptune', () => {
+    test('logs the error message', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      nock(/example-graphdb/)
+        .post(() => true)
+        .replyWithError('connect ECONNREFUSED')
+
+      await expect(cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql',
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        },
+        query: 'mock query'
+      })).rejects.toThrow()
+
+      expect(consoleMock).toBeCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: undefined, code: undefined]: connect ECONNREFUSED'
+      )
+    })
+  })
+
+  describe('when graphdbIamAuth is true', () => {
+    beforeEach(() => {
+      process.env.graphdbIamAuth = 'true'
+      process.env.graphdbPath = 'gremlin'
+    })
+
+    test('signs the request and sends the signed headers', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest').mockResolvedValue({
+        authorization: 'AWS4-HMAC-SHA256 mock-authorization',
+        host: 'example-graphdb.com:8182',
+        'x-amz-date': '20261208T000000Z',
+        'x-amz-security-token': 'mock-session-token'
+      })
+
+      nock(/example-graphdb/, {
+        reqheaders: {
+          authorization: 'AWS4-HMAC-SHA256 mock-authorization',
+          'Client-Id': 'eed-test-graphql',
+          'x-amz-date': '20261208T000000Z',
+          'x-amz-security-token': 'mock-session-token'
+        }
+      })
+        .post('/gremlin', 'mock query')
+        .reply(200, {
+          mock: 'result'
+        })
+
+      const { data } = await cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql',
+          'CMR-Request-Id': 'abcd-1234-efgh-5678'
+        },
+        query: 'mock query'
+      })
+
+      expect(data).toEqual({
+        mock: 'result'
+      })
+
+      expect(signMock).toHaveBeenCalledTimes(1)
+      expect(signMock).toHaveBeenCalledWith({
+        body: 'mock query',
+        url: 'http://example-graphdb.com:8182/gremlin'
+      })
+    })
+  })
+
+  describe('when graphdbIamAuth is not true', () => {
+    test('does not sign the request', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest')
+
+      nock(/example-graphdb/, {
+        badheaders: ['authorization', 'x-amz-date']
+      })
+        .post(() => true)
+        .reply(200, {
+          mock: 'result'
+        })
+
+      const { data } = await cmrGraphDb({
+        conceptId: 'C100000-EDSC',
+        headers: {
+          'Client-Id': 'eed-test-graphql'
+        },
+        query: 'mock query'
+      })
+
+      expect(data).toEqual({
+        mock: 'result'
+      })
+
+      expect(signMock).toHaveBeenCalledTimes(0)
     })
   })
 })
