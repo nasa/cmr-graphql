@@ -54,7 +54,7 @@ export const cmrGraphDb = async ({
         url
       })
     } catch (error) {
-      // Logged here, the request interceptors never see a failure before the request is made
+      // Logged here, a signing failure never reaches the response error handler below
       console.log(`Request ${requestId} from ${clientId} to [graphdb conceptId: ${conceptId}] could not be signed: ${error.message}`)
 
       throw error
