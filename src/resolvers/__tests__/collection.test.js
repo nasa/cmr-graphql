@@ -186,12 +186,22 @@ describe('Collection', () => {
               DirectoryNames: [],
               DOI: {
                 DOI: '10.1234/NASA/Example.01',
-                PreviousVersion: {
+                PreviousVersion: [{
                   Version: 'A.1',
                   Description: 'The version before this one',
                   DOI: '10.1234/NASA/Example.02',
                   Published: '2024-02-14T08:01:00Z'
-                }
+                },
+                {
+                  DOI: 'Not Applicable',
+                  Version: '002',
+                  Description: 'Deprecated previous version with every new 1.18.7 field populated.',
+                  CollectionProgress: 'DEPRECATED',
+                  Published: '2011-12-01T00:00:00Z',
+                  BeginningDateTime: '2004-08-02T00:00:00Z',
+                  EndingDateTime: '2015-03-31T23:59:59Z',
+                  DeprecatedDateTime: '2015-04-01T00:00:00Z'
+                }]
               },
               FileNamingConvention: {
                 Convention: 'YYYY-MM-DD.Short-Name',
@@ -490,12 +500,22 @@ describe('Collection', () => {
             directoryNames: [],
             doi: {
               doi: '10.1234/NASA/Example.01',
-              previousVersion: {
+              previousVersion: [{
                 description: 'The version before this one',
                 doi: '10.1234/NASA/Example.02',
                 published: '2024-02-14T08:01:00Z',
                 version: 'A.1'
-              }
+              },
+              {
+                doi: 'Not Applicable',
+                version: '002',
+                description: 'Deprecated previous version with every new 1.18.7 field populated.',
+                collectionProgress: 'DEPRECATED',
+                published: '2011-12-01T00:00:00Z',
+                beginningDateTime: '2004-08-02T00:00:00Z',
+                endingDateTime: '2015-03-31T23:59:59Z',
+                deprecatedDateTime: '2015-04-01T00:00:00Z'
+              }]
             },
             entryId: 'LOREM-QUAM_1.0.0',
             hasFormats: true,
