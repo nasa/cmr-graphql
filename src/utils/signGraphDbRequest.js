@@ -3,7 +3,6 @@ import { HttpRequest } from '@smithy/protocol-http'
 import { SignatureV4 } from '@smithy/signature-v4'
 import { Sha256 } from '@aws-crypto/sha256-js'
 
-// Refresh assumed role credentials this long before they expire
 const REFRESH_MARGIN_MS = 5 * 60 * 1000
 
 let credentialProvider
@@ -11,9 +10,8 @@ let cachedCredentials
 let pendingCredentials
 
 /**
- * Returns AWS credentials for signing GraphDB requests. With graphdbRoleArn set, the read only
- * GraphDB role in the CMR account is assumed. Without it, the caller's own credentials are used.
- * Credentials are reused across invocations until they are about to expire.
+ * Returns credentials for signing GraphDB requests: the read only GraphDB role in the CMR account
+ * when graphdbRoleArn is set, otherwise the default credential chain
  */
 const getCredentials = async () => {
   const {
@@ -29,7 +27,15 @@ const getCredentials = async () => {
           RoleSessionName: 'cmr-graphql',
           DurationSeconds: 3600
         },
-        clientConfig: { region }
+        clientConfig: {
+          region,
+          // The SDK sets no timeouts, and only warns on requestTimeout without throwOnRequestTimeout
+          requestHandler: {
+            connectionTimeout: 2000,
+            requestTimeout: 3000,
+            throwOnRequestTimeout: true
+          }
+        }
       })
     } else {
       credentialProvider = fromNodeProviderChain()
@@ -40,37 +46,36 @@ const getCredentials = async () => {
   const expiresSoon = expiration
     && expiration.getTime() - Date.now() < REFRESH_MARGIN_MS
 
-  if (!cachedCredentials || expiresSoon) {
-    // Requests that arrive together share one fetch, instead of each assuming the role
-    if (!pendingCredentials) {
-      pendingCredentials = credentialProvider()
-        .then((credentials) => {
-          cachedCredentials = credentials
+  if (cachedCredentials && !expiresSoon) return cachedCredentials
 
-          console.log(`Fetched GraphDB signing credentials [role: ${graphdbRoleArn || 'default credentials'}]`)
+  const cachedStillValid = expiration?.getTime() > Date.now()
 
-          return credentials
-        })
-        .finally(() => {
-          pendingCredentials = undefined
-        })
-    }
+  // Requests that arrive together share one fetch, instead of each assuming the role
+  if (!pendingCredentials) {
+    pendingCredentials = credentialProvider()
+      .then((credentials) => {
+        cachedCredentials = credentials
 
-    try {
-      return await pendingCredentials
-    } catch (error) {
-      // Credentials that haven't expired still sign, and the next request tries the refresh again
-      if (cachedCredentials?.expiration?.getTime() > Date.now()) {
+        console.log(`Fetched GraphDB signing credentials [role: ${graphdbRoleArn || 'default credentials'}]`)
+
+        return credentials
+      })
+      .finally(() => {
+        pendingCredentials = undefined
+      })
+
+    // Nothing awaits a background refresh, so its failure has to be caught here
+    if (cachedStillValid) {
+      pendingCredentials.catch((error) => {
         console.log(`Could not refresh GraphDB signing credentials, signing with the cached ones: ${error.message}`)
-
-        return cachedCredentials
-      }
-
-      throw error
+      })
     }
   }
 
-  return cachedCredentials
+  // Unexpired credentials keep signing during a refresh, so a slow or failing STS holds nothing up
+  if (cachedStillValid) return cachedCredentials
+
+  return pendingCredentials
 }
 
 /**
@@ -102,7 +107,7 @@ export const signGraphDbRequest = async ({
   const { headers } = await signer.sign(new HttpRequest({
     body,
     headers: {
-      // Node sends host:port for non default ports, so the signed host has to match it
+      // Sent as the Host header, which carries the port when it isn't the default
       host: port ? `${hostname}:${port}` : hostname
     },
     hostname,
