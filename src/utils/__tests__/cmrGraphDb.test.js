@@ -31,6 +31,9 @@ describe('cmrGraphDb', () => {
 
     test('queries cmr graphdb', async () => {
       const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+      const hrtimeMock = vi.spyOn(process, 'hrtime')
+        .mockReturnValueOnce([100, 0])
+        .mockReturnValueOnce([0, 5000000])
 
       nock(/example-graphdb/)
         .post(() => true)
@@ -57,11 +60,11 @@ describe('cmrGraphDb', () => {
         mock: 'result'
       })
 
-      // A lost start time shows up as hours
-      expect(requestDuration).toBeLessThan(10000)
+      expect(hrtimeMock).toHaveBeenCalledWith([100, 0])
+      expect(requestDuration).toEqual(5)
 
-      expect(consoleMock).toBeCalledWith(
-        `Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: ${requestDuration} ms]`
+      expect(consoleMock).toHaveBeenCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: 5 ms]'
       )
     })
   })
@@ -73,6 +76,9 @@ describe('cmrGraphDb', () => {
 
     test('queries cmr graphdb', async () => {
       const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+      const hrtimeMock = vi.spyOn(process, 'hrtime')
+        .mockReturnValueOnce([100, 0])
+        .mockReturnValueOnce([0, 5000000])
 
       nock(/example-graphdb/)
         .post(() => true)
@@ -99,17 +105,19 @@ describe('cmrGraphDb', () => {
         mock: 'result'
       })
 
-      // A lost start time shows up as hours
-      expect(requestDuration).toBeLessThan(10000)
+      expect(hrtimeMock).toHaveBeenCalledWith([100, 0])
+      expect(requestDuration).toEqual(5)
 
-      expect(consoleMock).toBeCalledWith(
-        `Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: ${requestDuration} ms]`
+      expect(consoleMock).toHaveBeenCalledWith(
+        'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] completed external request in [observed: 5 ms]'
       )
     })
   })
 
   describe('when an error is returned', () => {
-    test('throws an exception', async () => {
+    test('logs the failure and throws an exception', async () => {
+      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
       nock(/example-graphdb/, {
         reqheaders: {
           'Client-Id': 'eed-test-graphql',
@@ -131,27 +139,8 @@ describe('cmrGraphDb', () => {
       })
 
       await expect(response).rejects.toThrow()
-    })
 
-    test('logs the failure', async () => {
-      const consoleMock = vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
-      nock(/example-graphdb/)
-        .post(() => true)
-        .reply(500, {
-          errors: ['HTTP Error']
-        })
-
-      await expect(cmrGraphDb({
-        conceptId: 'C100000-EDSC',
-        headers: {
-          'Client-Id': 'eed-test-graphql',
-          'CMR-Request-Id': 'abcd-1234-efgh-5678'
-        },
-        query: 'mock query'
-      })).rejects.toThrow()
-
-      expect(consoleMock).toBeCalledWith(
+      expect(consoleMock).toHaveBeenCalledWith(
         'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: 500, code: undefined]: Request failed with status code 500'
       )
     })
@@ -178,7 +167,7 @@ describe('cmrGraphDb', () => {
         query: 'mock query'
       })).rejects.toThrow()
 
-      expect(consoleMock).toBeCalledWith(
+      expect(consoleMock).toHaveBeenCalledWith(
         'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: 403, code: AccessDeniedException]: Missing Authentication Token'
       )
     })
@@ -201,7 +190,7 @@ describe('cmrGraphDb', () => {
         query: 'mock query'
       })).rejects.toThrow()
 
-      expect(consoleMock).toBeCalledWith(
+      expect(consoleMock).toHaveBeenCalledWith(
         'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] failed [status: undefined, code: undefined]: connect ECONNREFUSED'
       )
     })
@@ -282,13 +271,17 @@ describe('cmrGraphDb', () => {
       })).rejects.toThrow('Could not load credentials from any providers')
 
       expect(consoleMock).toHaveBeenCalledTimes(1)
-      expect(consoleMock).toBeCalledWith(
+      expect(consoleMock).toHaveBeenCalledWith(
         'Request abcd-1234-efgh-5678 from eed-test-graphql to [graphdb conceptId: C100000-EDSC] could not be signed: Could not load credentials from any providers'
       )
     })
   })
 
-  describe('when graphdbIamAuth is not true', () => {
+  describe('when graphdbIamAuth is false', () => {
+    beforeEach(() => {
+      process.env.graphdbIamAuth = 'false'
+    })
+
     test('does not sign the request', async () => {
       vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
 
@@ -314,7 +307,7 @@ describe('cmrGraphDb', () => {
         mock: 'result'
       })
 
-      expect(signMock).toHaveBeenCalledTimes(0)
+      expect(signMock).not.toHaveBeenCalled()
     })
   })
 })

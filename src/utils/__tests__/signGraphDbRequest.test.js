@@ -24,8 +24,9 @@ describe('signGraphDbRequest', () => {
   let signGraphDbRequest
 
   beforeEach(async () => {
+    vi.resetAllMocks()
+
     vi.restoreAllMocks()
-    vi.clearAllMocks()
 
     process.env = { ...OLD_ENV }
     process.env.AWS_REGION = 'us-west-2'
@@ -43,8 +44,8 @@ describe('signGraphDbRequest', () => {
     fromNodeProviderChain.mockReturnValue(provider)
 
     // A fresh module each time, so no credentials are cached from another test
-    vi.resetModules();
-    ({ signGraphDbRequest } = await import('../signGraphDbRequest'))
+    vi.resetModules()
+    signGraphDbRequest = (await import('../signGraphDbRequest')).signGraphDbRequest
   })
 
   afterEach(() => {
@@ -78,10 +79,10 @@ describe('signGraphDbRequest', () => {
         clientConfig: { region: 'us-west-2' }
       })
 
-      expect(fromNodeProviderChain).toHaveBeenCalledTimes(0)
+      expect(fromNodeProviderChain).not.toHaveBeenCalled()
 
       expect(consoleMock).toHaveBeenCalledTimes(1)
-      expect(consoleMock).toBeCalledWith('Fetched GraphDB signing credentials [role: arn:aws:iam::123456789012:role/graphdb-graphql-read-test]')
+      expect(consoleMock).toHaveBeenCalledWith('Fetched GraphDB signing credentials [role: arn:aws:iam::123456789012:role/graphdb-graphql-read-test]')
     })
 
     test('reuses the credentials until they are about to expire', async () => {
@@ -165,7 +166,7 @@ describe('signGraphDbRequest', () => {
       expect(headers).toEqual(expectedHeaders)
       expect(provider).toHaveBeenCalledTimes(2)
 
-      expect(consoleMock).toBeCalledWith('Could not refresh GraphDB signing credentials, signing with the cached ones: Rate exceeded')
+      expect(consoleMock).toHaveBeenCalledWith('Could not refresh GraphDB signing credentials, signing with the cached ones: Rate exceeded')
     })
 
     test('fetches new credentials when the cached ones are about to expire', async () => {
@@ -205,9 +206,9 @@ describe('signGraphDbRequest', () => {
       expect(headers).toEqual(expectedHeaders)
 
       expect(fromNodeProviderChain).toHaveBeenCalledTimes(1)
-      expect(fromTemporaryCredentials).toHaveBeenCalledTimes(0)
+      expect(fromTemporaryCredentials).not.toHaveBeenCalled()
 
-      expect(consoleMock).toBeCalledWith('Fetched GraphDB signing credentials [role: default credentials]')
+      expect(consoleMock).toHaveBeenCalledWith('Fetched GraphDB signing credentials [role: default credentials]')
     })
   })
 
