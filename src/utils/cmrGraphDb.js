@@ -102,8 +102,8 @@ export const cmrGraphDb = async ({
   }, (error) => {
     // Log GraphDB failures here, GraphQL masks them as unknown errors in the response
     const { response = {} } = error
-    const { data = {}, status } = response
-    const { code, detailedMessage } = data
+    const { data, status } = response
+    const { code, detailedMessage } = data || {}
 
     console.log(`Request ${requestId} from ${clientId} to [graphdb conceptId: ${conceptId}] failed [status: ${status}, code: ${code}]: ${detailedMessage || error.message}`)
 
