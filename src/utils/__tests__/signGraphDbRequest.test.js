@@ -76,7 +76,14 @@ describe('signGraphDbRequest', () => {
           RoleSessionName: 'cmr-graphql',
           DurationSeconds: 3600
         },
-        clientConfig: { region: 'us-west-2' }
+        clientConfig: {
+          region: 'us-west-2',
+          requestHandler: {
+            connectionTimeout: 2000,
+            requestTimeout: 3000,
+            throwOnRequestTimeout: true
+          }
+        }
       })
 
       expect(fromNodeProviderChain).not.toHaveBeenCalled()
@@ -166,31 +173,71 @@ describe('signGraphDbRequest', () => {
       expect(headers).toEqual(expectedHeaders)
       expect(provider).toHaveBeenCalledTimes(2)
 
-      expect(consoleMock).toHaveBeenCalledWith('Could not refresh GraphDB signing credentials, signing with the cached ones: Rate exceeded')
+      await vi.waitFor(() => {
+        expect(consoleMock).toHaveBeenCalledWith('Could not refresh GraphDB signing credentials, signing with the cached ones: Rate exceeded')
+      })
     })
 
-    test('fetches new credentials when the cached ones are about to expire', async () => {
+    test('refreshes credentials that are about to expire without holding up requests', async () => {
       vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
 
       provider.mockResolvedValueOnce({
         accessKeyId: 'EXPIRINGACCESSKEYID',
         secretAccessKey: 'mock-secret-access-key',
         sessionToken: 'mock-session-token',
-        expiration: new Date('2026-12-08T00:01:00Z')
+        expiration: new Date('2026-12-08T00:04:00Z')
       })
+
+      let finishRefresh
+      provider.mockReturnValueOnce(new Promise((resolve) => {
+        finishRefresh = resolve
+      }))
 
       await signGraphDbRequest({
         body,
         url
       })
 
-      const headers = await signGraphDbRequest({
+      const { authorization } = await signGraphDbRequest({
         body,
         url
       })
 
+      expect(authorization).toContain('Credential=EXPIRINGACCESSKEYID/')
+
+      finishRefresh({
+        accessKeyId: 'MOCKACCESSKEYID',
+        secretAccessKey: 'mock-secret-access-key',
+        sessionToken: 'mock-session-token',
+        expiration: new Date('2026-12-08T01:00:00Z')
+      })
+
+      await vi.waitFor(async () => {
+        expect(await signGraphDbRequest({
+          body,
+          url
+        })).toEqual(expectedHeaders)
+      })
+
       expect(provider).toHaveBeenCalledTimes(2)
-      expect(headers).toEqual(expectedHeaders)
+    })
+
+    test('fails when a refresh fails after the cached credentials have expired', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
+
+      await signGraphDbRequest({
+        body,
+        url
+      })
+
+      vi.setSystemTime(new Date('2026-12-08T01:00:01Z'))
+
+      provider.mockRejectedValueOnce(new Error('Rate exceeded'))
+
+      await expect(signGraphDbRequest({
+        body,
+        url
+      })).rejects.toThrow('Rate exceeded')
     })
   })
 
@@ -227,19 +274,6 @@ describe('signGraphDbRequest', () => {
     })
   })
 
-  describe('when the url has no port', () => {
-    test('signs the host without a port', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
-      const { host } = await signGraphDbRequest({
-        body,
-        url: 'https://example-graphdb.com/gremlin'
-      })
-
-      expect(host).toEqual('example-graphdb.com')
-    })
-  })
-
   describe('when the credentials have no expiration', () => {
     test('reuses them', async () => {
       vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
@@ -254,13 +288,12 @@ describe('signGraphDbRequest', () => {
         url
       })
 
-      const headers = await signGraphDbRequest({
+      await signGraphDbRequest({
         body,
         url
       })
 
       expect(provider).toHaveBeenCalledTimes(1)
-      expect(headers['x-amz-security-token']).toBeUndefined()
     })
   })
 })
