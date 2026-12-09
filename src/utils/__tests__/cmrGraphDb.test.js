@@ -203,8 +203,6 @@ describe('cmrGraphDb', () => {
     })
 
     test('signs the request and sends the signed headers', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest').mockResolvedValue({
         authorization: 'AWS4-HMAC-SHA256 mock-authorization',
         host: 'example-graphdb.com:8182',
@@ -283,8 +281,6 @@ describe('cmrGraphDb', () => {
     })
 
     test('does not sign the request', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       const signMock = vi.spyOn(signGraphDbRequest, 'signGraphDbRequest')
 
       nock(/example-graphdb/, {

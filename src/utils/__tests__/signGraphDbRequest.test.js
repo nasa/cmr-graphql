@@ -93,8 +93,6 @@ describe('signGraphDbRequest', () => {
     })
 
     test('reuses the credentials until they are about to expire', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       await signGraphDbRequest({
         body,
         url
@@ -130,8 +128,6 @@ describe('signGraphDbRequest', () => {
     })
 
     test('fetches the credentials again after a failed fetch', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       provider.mockRejectedValueOnce(new Error('Access denied'))
 
       await expect(signGraphDbRequest({
@@ -179,8 +175,6 @@ describe('signGraphDbRequest', () => {
     })
 
     test('refreshes credentials that are about to expire without holding up requests', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       provider.mockResolvedValueOnce({
         accessKeyId: 'EXPIRINGACCESSKEYID',
         secretAccessKey: 'mock-secret-access-key',
@@ -223,8 +217,6 @@ describe('signGraphDbRequest', () => {
     })
 
     test('fails when a refresh fails after the cached credentials have expired', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       await signGraphDbRequest({
         body,
         url
@@ -261,8 +253,6 @@ describe('signGraphDbRequest', () => {
 
   describe('when AWS_REGION is not set', () => {
     test('signs for us-east-1', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       delete process.env.AWS_REGION
 
       const { authorization } = await signGraphDbRequest({
@@ -276,8 +266,6 @@ describe('signGraphDbRequest', () => {
 
   describe('when the credentials have no expiration', () => {
     test('reuses them', async () => {
-      vi.spyOn(console, 'log').mockImplementation(() => vi.fn())
-
       provider.mockResolvedValue({
         accessKeyId: 'MOCKACCESSKEYID',
         secretAccessKey: 'mock-secret-access-key'
