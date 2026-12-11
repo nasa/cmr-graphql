@@ -700,10 +700,12 @@ describe('bulkUpdateCollection', () => {
       })
 
       describe('with valid enum values', () => {
-        const validValues = ['ACTIVE', 'PLANNED', 'COMPLETE', 'DEPRECATED', 'NOT PROVIDED', 'PREPRINT', 'INREVIEW', 'SUPERSEDED']
+        const graphqlValues = ['ACTIVE', 'PLANNED', 'COMPLETE', 'DEPRECATED', 'NOT_PROVIDED', 'PREPRINT', 'INREVIEW', 'SUPERSEDED']
+        const cmrValues = ['ACTIVE', 'PLANNED', 'COMPLETE', 'DEPRECATED', 'NOT PROVIDED', 'PREPRINT', 'INREVIEW', 'SUPERSEDED']
 
-        validValues.forEach((value) => {
-          test(`accepts ${value} as a valid CollectionProgress value`, async () => {
+        graphqlValues.forEach((graphqlValue, index) => {
+          test(`accepts ${graphqlValue} as a valid CollectionProgress value`, async () => {
+            const cmrValue = cmrValues[index]
             nock(/example-cmr/)
               .defaultReplyHeaders({
                 'CMR-Took': 7,
@@ -714,11 +716,11 @@ describe('bulkUpdateCollection', () => {
                 'update-type': 'CLEAR_ALL_AND_REPLACE',
                 'update-field': 'COLLECTION_PROGRESS',
                 'update-value': {
-                  CollectionProgress: value
+                  CollectionProgress: cmrValue
                 }
               })
               .reply(200, {
-                'task-id': 1700 + validValues.indexOf(value)
+                'task-id': 1700 + index
               })
 
             const response = await createBulkUpdateCollectionTask({
@@ -727,7 +729,7 @@ describe('bulkUpdateCollection', () => {
               updateType: 'CLEAR_ALL_AND_REPLACE',
               updateField: 'COLLECTION_PROGRESS',
               updateValue: {
-                CollectionProgress: value
+                CollectionProgress: graphqlValue
               }
             }, context)
 
