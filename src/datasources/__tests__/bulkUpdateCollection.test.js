@@ -737,6 +737,86 @@ describe('bulkUpdateCollection', () => {
           })
         })
       })
+
+      describe('with non-string CollectionProgress value in updateValue', () => {
+        test('rejects array value', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: ['ACTIVE']
+              }
+            }, context)
+          ).rejects.toThrow(/CollectionProgress value must be a string/)
+        })
+
+        test('rejects number value', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: 123
+              }
+            }, context)
+          ).rejects.toThrow(/CollectionProgress value must be a string/)
+        })
+
+        test('rejects object value', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: { value: 'ACTIVE' }
+              }
+            }, context)
+          ).rejects.toThrow(/CollectionProgress value must be a string/)
+        })
+      })
+
+      describe('with non-string CollectionProgress value in findValue for FIND_AND_REPLACE', () => {
+        test('rejects array value', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'FIND_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              findValue: {
+                CollectionProgress: ['ACTIVE']
+              },
+              updateValue: {
+                CollectionProgress: 'PLANNED'
+              }
+            }, context)
+          ).rejects.toThrow(/CollectionProgress value in findValue must be a string/)
+        })
+
+        test('rejects number value', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'FIND_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              findValue: {
+                CollectionProgress: 456
+              },
+              updateValue: {
+                CollectionProgress: 'PLANNED'
+              }
+            }, context)
+          ).rejects.toThrow(/CollectionProgress value in findValue must be a string/)
+        })
+      })
     })
   })
 })
