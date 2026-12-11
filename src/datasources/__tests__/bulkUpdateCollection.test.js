@@ -538,5 +538,203 @@ describe('bulkUpdateCollection', () => {
         ).rejects.toThrow(Error)
       })
     })
+
+    describe('when updating COLLECTION_PROGRESS', () => {
+      describe('with CLEAR_ALL_AND_REPLACE update type', () => {
+        test('returns the new task id', async () => {
+          nock(/example-cmr/)
+            .defaultReplyHeaders({
+              'CMR-Took': 7,
+              'CMR-Request-Id': 'abcd-1234-efgh-5678'
+            })
+            .post('/ingest/providers/MMT_2/bulk-update/collections', {
+              'concept-ids': ['C1200483944-MMT_2'],
+              'update-type': 'CLEAR_ALL_AND_REPLACE',
+              'update-field': 'COLLECTION_PROGRESS',
+              'update-value': {
+                CollectionProgress: 'ACTIVE'
+              }
+            })
+            .reply(200, {
+              'task-id': 1645
+            })
+
+          const response = await createBulkUpdateCollectionTask({
+            providerId: 'MMT_2',
+            conceptIds: ['C1200483944-MMT_2'],
+            updateType: 'CLEAR_ALL_AND_REPLACE',
+            updateField: 'COLLECTION_PROGRESS',
+            updateValue: {
+              CollectionProgress: 'ACTIVE'
+            }
+          }, context)
+
+          expect(response).toEqual({
+            taskId: '1645'
+          })
+        })
+      })
+
+      describe('with FIND_AND_REPLACE update type', () => {
+        test('returns the new task id', async () => {
+          nock(/example-cmr/)
+            .defaultReplyHeaders({
+              'CMR-Took': 7,
+              'CMR-Request-Id': 'abcd-1234-efgh-5678'
+            })
+            .post('/ingest/providers/MMT_2/bulk-update/collections', {
+              'concept-ids': ['C1200483944-MMT_2'],
+              'update-type': 'FIND_AND_REPLACE',
+              'update-field': 'COLLECTION_PROGRESS',
+              'find-value': {
+                CollectionProgress: 'PLANNED'
+              },
+              'update-value': {
+                CollectionProgress: 'ACTIVE'
+              }
+            })
+            .reply(200, {
+              'task-id': 1646
+            })
+
+          const response = await createBulkUpdateCollectionTask({
+            providerId: 'MMT_2',
+            conceptIds: ['C1200483944-MMT_2'],
+            updateType: 'FIND_AND_REPLACE',
+            updateField: 'COLLECTION_PROGRESS',
+            findValue: {
+              CollectionProgress: 'PLANNED'
+            },
+            updateValue: {
+              CollectionProgress: 'ACTIVE'
+            }
+          }, context)
+
+          expect(response).toEqual({
+            taskId: '1646'
+          })
+        })
+      })
+
+      describe('with invalid update type', () => {
+        test('throws an error', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'FIND_AND_REMOVE',
+              updateField: 'COLLECTION_PROGRESS',
+              findValue: {
+                CollectionProgress: 'ACTIVE'
+              }
+            }, context)
+          ).rejects.toThrow(/COLLECTION_PROGRESS bulk updates only support CLEAR_ALL_AND_REPLACE and FIND_AND_REPLACE/)
+        })
+      })
+
+      describe('with invalid CollectionProgress value in updateValue', () => {
+        test('throws an error', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: 'INVALID_STATUS'
+              }
+            }, context)
+          ).rejects.toThrow(/Invalid CollectionProgress value: "INVALID_STATUS"/)
+        })
+      })
+
+      describe('with missing CollectionProgress key in updateValue', () => {
+        test('throws an error', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                InvalidKey: 'ACTIVE'
+              }
+            }, context)
+          ).rejects.toThrow(/updateValue for COLLECTION_PROGRESS must be a JSON object with a CollectionProgress key/)
+        })
+      })
+
+      describe('with FIND_AND_REPLACE but missing findValue', () => {
+        test('throws an error', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'FIND_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: 'ACTIVE'
+              }
+            }, context)
+          ).rejects.toThrow(/findValue for COLLECTION_PROGRESS FIND_AND_REPLACE must be a JSON object with a CollectionProgress key/)
+        })
+      })
+
+      describe('with FIND_AND_REPLACE and invalid findValue', () => {
+        test('throws an error', async () => {
+          await expect(
+            createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'FIND_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              findValue: {
+                CollectionProgress: 'INVALID_VALUE'
+              },
+              updateValue: {
+                CollectionProgress: 'ACTIVE'
+              }
+            }, context)
+          ).rejects.toThrow(/Invalid CollectionProgress value in findValue/)
+        })
+      })
+
+      describe('with valid enum values', () => {
+        const validValues = ['ACTIVE', 'PLANNED', 'COMPLETE', 'DEPRECATED', 'NOT PROVIDED', 'PREPRINT', 'INREVIEW', 'SUPERSEDED']
+
+        validValues.forEach((value) => {
+          test(`accepts ${value} as a valid CollectionProgress value`, async () => {
+            nock(/example-cmr/)
+              .defaultReplyHeaders({
+                'CMR-Took': 7,
+                'CMR-Request-Id': 'abcd-1234-efgh-5678'
+              })
+              .post('/ingest/providers/MMT_2/bulk-update/collections', {
+                'concept-ids': ['C1200483944-MMT_2'],
+                'update-type': 'CLEAR_ALL_AND_REPLACE',
+                'update-field': 'COLLECTION_PROGRESS',
+                'update-value': {
+                  CollectionProgress: value
+                }
+              })
+              .reply(200, {
+                'task-id': 1700 + validValues.indexOf(value)
+              })
+
+            const response = await createBulkUpdateCollectionTask({
+              providerId: 'MMT_2',
+              conceptIds: ['C1200483944-MMT_2'],
+              updateType: 'CLEAR_ALL_AND_REPLACE',
+              updateField: 'COLLECTION_PROGRESS',
+              updateValue: {
+                CollectionProgress: value
+              }
+            }, context)
+
+            expect(response.taskId).toBeDefined()
+          })
+        })
+      })
+    })
   })
 })
