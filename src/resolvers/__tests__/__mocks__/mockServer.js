@@ -85,12 +85,6 @@ import {
 } from '../../../datasources/draft'
 
 import {
-  deleteOrderOption as orderOptionSourceDelete,
-  fetchOrderOption as orderOptionSourceFetch,
-  ingestOrderOption as orderOptionSourceIngest
-} from '../../../datasources/orderOption'
-
-import {
   createGroup as groupSourceCreate,
   deleteGroup as groupSourceDelete,
   fetchGroup as groupSourceFetch,
@@ -99,6 +93,8 @@ import {
   updateGroup as groupSourceUpdate
 } from '../../../datasources/group'
 
+// console.log('🚀 ~ mockServer.js:96 ~ typeDefs:', JSON.stringify(typeDefs))
+// console.log('🚀 ~ mockServer.js:97 ~ resolvers:', JSON.stringify(resolvers))
 export const server = new ApolloServer({
   typeDefs,
   resolvers
@@ -141,9 +137,6 @@ export const buildContextValue = (extraContext) => ({
     groupSourceSearch,
     groupSourceUpdate,
     maxItemsPerOrderSource,
-    orderOptionSourceDelete,
-    orderOptionSourceFetch,
-    orderOptionSourceIngest,
     permissionSource,
     providerSource,
     serviceDraftSource,

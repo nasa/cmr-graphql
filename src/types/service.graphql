@@ -113,12 +113,6 @@ type Service {
     offset: Int @deprecated(reason: "Use `params.offset`")
   ): CollectionList
 
-  "Returns a list of associated order options."
-  orderOptions (
-    "Order option's query parameters"
-    params: OrderOptionsInput
-  ): OrderOptionList
-
   "Returns a list of associated variables."
   variables (
     "Variables query parameters"

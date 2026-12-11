@@ -9,7 +9,6 @@ export const CONCEPT_TYPES = [
   'generateVariableDrafts',
   'granules',
   'grids',
-  'orderOptions',
   'relatedCollections',
   'services',
   'subscriptions',

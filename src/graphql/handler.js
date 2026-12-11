@@ -101,12 +101,6 @@ import {
   publishDraft as draftSourcePublish
 } from '../datasources/draft'
 
-import {
-  deleteOrderOption as orderOptionSourceDelete,
-  fetchOrderOption as orderOptionSourceFetch,
-  ingestOrderOption as orderOptionSourceIngest
-} from '../datasources/orderOption'
-
 import { downcaseKeys } from '../utils/downcaseKeys'
 import { verifyEDLJwt } from '../utils/verifyEDLJwt'
 
@@ -268,9 +262,6 @@ export default startServerAndCreateLambdaHandler(
           groupSourceSearch,
           groupSourceUpdate,
           maxItemsPerOrderSource,
-          orderOptionSourceDelete,
-          orderOptionSourceFetch,
-          orderOptionSourceIngest,
           permissionSource,
           providerSource,
           serviceDraftSource,

@@ -28,12 +28,11 @@ export const parseRequestedFields = (parsedInfo, keyMap, conceptName) => {
   // Extra parameters to send along with the CMR search request
   const additionalSearchParams = {}
 
-  // CMR concepts which are multiple words i.e. order-option, data-quality-summary etc
+  // CMR concepts which are multiple words i.e. data-quality-summary etc
   const camelCasedConcepts = [
     'aclGroup',
     'dataQualitySummary',
     'groupMember',
-    'orderOption',
     'tagDefinition'
   ]
 
