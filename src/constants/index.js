@@ -22,7 +22,6 @@ export const CONCEPT_TYPES = [
  * Adding the field to this list will keep it out of being added to `jsonKeys` and triggering a CMR json endpoint call.
  */
 export const PSEUDO_FIELDS = [
-  'maxItemsPerOrder',
   'revisions'
 ]
 

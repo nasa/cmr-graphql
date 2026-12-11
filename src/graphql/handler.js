@@ -44,7 +44,6 @@ import graphDbAssociatedCitations from '../datasources/graphDbAssociatedCitation
 import graphDbDuplicateCollectionsSource from '../datasources/graphDbDuplicateCollections'
 import graphDbRelatedCollectionsSource from '../datasources/graphDbRelatedCollections'
 import gridSource from '../datasources/grid'
-import maxItemsPerOrderSource from '../datasources/maxItemsPerOrder'
 import permissionSource from '../datasources/permission'
 import providerSource from '../datasources/provider'
 import serviceDraftSource from '../datasources/serviceDraft'
@@ -261,7 +260,6 @@ export default startServerAndCreateLambdaHandler(
           groupSourceListMembers,
           groupSourceSearch,
           groupSourceUpdate,
-          maxItemsPerOrderSource,
           permissionSource,
           providerSource,
           serviceDraftSource,

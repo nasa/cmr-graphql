@@ -111,24 +111,6 @@ export default {
         conceptId: variableConceptIds,
         ...handlePagingParams(args, variables.length)
       }, context, parseResolveInfo(info))
-    },
-    maxItemsPerOrder: async (source, args, context) => {
-      const {
-        conceptId,
-        providerId,
-        type
-      } = source
-
-      // If the concept being returned is a draft, there will be no associations,
-      // return null to avoid an extra call to CMR
-      if (isDraftConceptId(conceptId, 'service')) return null
-
-      if (type !== 'ECHO ORDERS') return null
-
-      // Fetch the maxItemsPerOrder from cmr-ordering
-      const { dataSources } = context
-
-      return dataSources.maxItemsPerOrderSource({ providerId }, context)
     }
   }
 }

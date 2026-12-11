@@ -27,7 +27,6 @@ import graphDbAssociatedCitations from '../../../datasources/graphDbAssociatedCi
 import graphDbDuplicateCollectionsSource from '../../../datasources/graphDbDuplicateCollections'
 import graphDbRelatedCollectionsSource from '../../../datasources/graphDbRelatedCollections'
 import gridSource from '../../../datasources/grid'
-import maxItemsPerOrderSource from '../../../datasources/maxItemsPerOrder'
 import permissionSource from '../../../datasources/permission'
 import providerSource from '../../../datasources/provider'
 import serviceDraftSource from '../../../datasources/serviceDraft'
@@ -93,8 +92,6 @@ import {
   updateGroup as groupSourceUpdate
 } from '../../../datasources/group'
 
-// console.log('🚀 ~ mockServer.js:96 ~ typeDefs:', JSON.stringify(typeDefs))
-// console.log('🚀 ~ mockServer.js:97 ~ resolvers:', JSON.stringify(resolvers))
 export const server = new ApolloServer({
   typeDefs,
   resolvers
@@ -136,7 +133,6 @@ export const buildContextValue = (extraContext) => ({
     groupSourceListMembers,
     groupSourceSearch,
     groupSourceUpdate,
-    maxItemsPerOrderSource,
     permissionSource,
     providerSource,
     serviceDraftSource,
