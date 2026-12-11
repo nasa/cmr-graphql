@@ -26,9 +26,6 @@ type Service {
   "The long name of the service, software, or tool."
   longName: String
 
-  "The maximum number of items permitted in a single order. Only for services that are type ECHO ORDERS."
-  maxItemsPerOrder: Int
-
   "The name of the service, software, or tool."
   name: String
 
@@ -112,12 +109,6 @@ type Service {
     "Zero based offset of individual results."
     offset: Int @deprecated(reason: "Use `params.offset`")
   ): CollectionList
-
-  "Returns a list of associated order options."
-  orderOptions (
-    "Order option's query parameters"
-    params: OrderOptionsInput
-  ): OrderOptionList
 
   "Returns a list of associated variables."
   variables (

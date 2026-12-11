@@ -82,62 +82,6 @@ export default {
 
       return dataSources.collectionSourceFetch(requestedParams, context, parseResolveInfo(info))
     },
-    orderOptions: async (source, args, context, info) => {
-      const { dataSources } = context
-
-      // Pull out the service's parent collection id to filter the associated orderOptions only to those collections
-      const {
-        associationDetails = {},
-        conceptId,
-        parentCollectionConceptId
-      } = source
-
-      // If the concept being returned is a draft, there will be no associations,
-      // return null to avoid an extra call to CMR
-      if (isDraftConceptId(conceptId, 'service')) return null
-
-      const { collections = [] } = associationDetails
-
-      // If there are no associations to collections for this service
-      if (!collections.length) {
-        return {
-          count: 0,
-          items: []
-        }
-      }
-
-      let filteredCollections = collections
-
-      // Order-options on the payload may be the under context of a specific collection to service association if a parent col was provided
-      if (parentCollectionConceptId) {
-        filteredCollections = collections.filter(
-          (assoc) => assoc.conceptId.includes(parentCollectionConceptId)
-        )
-      }
-
-      // Grab the data field for each collection association
-      const associationPayloads = filteredCollections.map(({ data = {} }) => data)
-
-      // Only add the data payloads to the list if they have an orderOption field
-      const filteredPayloads = associationPayloads.filter(
-        (payload) => payload.orderOption
-      )
-
-      // Pull out all the orderOption concept-ds to pass to the dataSource
-      const orderOptionConceptIds = filteredPayloads.map(({ orderOption }) => orderOption)
-
-      if (!orderOptionConceptIds.length) {
-        return {
-          count: 0,
-          items: []
-        }
-      }
-
-      return dataSources.orderOptionSourceFetch({
-        conceptId: orderOptionConceptIds,
-        ...handlePagingParams(args, orderOptionConceptIds.length)
-      }, context, parseResolveInfo(info))
-    },
     variables: async (source, args, context, info) => {
       const {
         associationDetails = {},
@@ -167,24 +111,6 @@ export default {
         conceptId: variableConceptIds,
         ...handlePagingParams(args, variables.length)
       }, context, parseResolveInfo(info))
-    },
-    maxItemsPerOrder: async (source, args, context) => {
-      const {
-        conceptId,
-        providerId,
-        type
-      } = source
-
-      // If the concept being returned is a draft, there will be no associations,
-      // return null to avoid an extra call to CMR
-      if (isDraftConceptId(conceptId, 'service')) return null
-
-      if (type !== 'ECHO ORDERS') return null
-
-      // Fetch the maxItemsPerOrder from cmr-ordering
-      const { dataSources } = context
-
-      return dataSources.maxItemsPerOrderSource({ providerId }, context)
     }
   }
 }

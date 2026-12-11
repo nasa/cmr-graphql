@@ -14,7 +14,6 @@ import grid from './grid.graphql'
 import group from './group.graphql'
 import groupMember from './groupMember.graphql'
 import json from './json.graphql'
-import orderOption from './orderOption.graphql'
 import permission from './permission.graphql'
 import provider from './provider.graphql'
 import service from './service.graphql'
@@ -43,7 +42,6 @@ export default mergeTypeDefs(
     group,
     groupMember,
     json,
-    orderOption,
     permission,
     provider,
     service,

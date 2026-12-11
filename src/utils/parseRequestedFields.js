@@ -28,12 +28,11 @@ export const parseRequestedFields = (parsedInfo, keyMap, conceptName) => {
   // Extra parameters to send along with the CMR search request
   const additionalSearchParams = {}
 
-  // CMR concepts which are multiple words i.e. order-option, data-quality-summary etc
+  // CMR concepts which are multiple words i.e. data-quality-summary etc
   const camelCasedConcepts = [
     'aclGroup',
     'dataQualitySummary',
     'groupMember',
-    'orderOption',
     'tagDefinition'
   ]
 
@@ -178,17 +177,6 @@ export const parseRequestedFields = (parsedInfo, keyMap, conceptName) => {
   }
 
   if (name === 'services') {
-    // If a user has requested maxItemsPerOrder, from within a service request the resolver
-    // will pull the providerId and type and provide it to the maxItemsPerOrder request but if a user
-    // doesn't explicity ask for those fields we need to request them
-    if (requestedFields.includes('maxItemsPerOrder') && !requestedFields.includes('providerId')) {
-      requestedFields.push('providerId')
-    }
-
-    if (requestedFields.includes('maxItemsPerOrder') && !requestedFields.includes('type')) {
-      requestedFields.push('type')
-    }
-
     // If a user has requested collections, from
     // within a service request the resolver will pull the conceptId and provide
     // it to the collections request but if a user doesn't explicity ask for the

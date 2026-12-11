@@ -44,7 +44,6 @@ import graphDbAssociatedCitations from '../datasources/graphDbAssociatedCitation
 import graphDbDuplicateCollectionsSource from '../datasources/graphDbDuplicateCollections'
 import graphDbRelatedCollectionsSource from '../datasources/graphDbRelatedCollections'
 import gridSource from '../datasources/grid'
-import maxItemsPerOrderSource from '../datasources/maxItemsPerOrder'
 import permissionSource from '../datasources/permission'
 import providerSource from '../datasources/provider'
 import serviceDraftSource from '../datasources/serviceDraft'
@@ -100,12 +99,6 @@ import {
   ingestDraft as draftSourceIngest,
   publishDraft as draftSourcePublish
 } from '../datasources/draft'
-
-import {
-  deleteOrderOption as orderOptionSourceDelete,
-  fetchOrderOption as orderOptionSourceFetch,
-  ingestOrderOption as orderOptionSourceIngest
-} from '../datasources/orderOption'
 
 import { downcaseKeys } from '../utils/downcaseKeys'
 import { verifyEDLJwt } from '../utils/verifyEDLJwt'
@@ -267,10 +260,6 @@ export default startServerAndCreateLambdaHandler(
           groupSourceListMembers,
           groupSourceSearch,
           groupSourceUpdate,
-          maxItemsPerOrderSource,
-          orderOptionSourceDelete,
-          orderOptionSourceFetch,
-          orderOptionSourceIngest,
           permissionSource,
           providerSource,
           serviceDraftSource,

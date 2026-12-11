@@ -12,7 +12,6 @@ import draftResolver from './draft'
 import granuleResolver from './granule'
 import gridResolver from './grid'
 import groupResolver from './group'
-import orderOptionResolver from './orderOption'
 import permissionResolver from './permission'
 import providerResolver from './provider'
 import serviceDraftResolver from './serviceDraft'
@@ -38,7 +37,6 @@ const resolvers = [
   granuleResolver,
   gridResolver,
   groupResolver,
-  orderOptionResolver,
   permissionResolver,
   providerResolver,
   serviceDraftResolver,

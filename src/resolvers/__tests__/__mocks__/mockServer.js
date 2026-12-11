@@ -27,7 +27,6 @@ import graphDbAssociatedCitations from '../../../datasources/graphDbAssociatedCi
 import graphDbDuplicateCollectionsSource from '../../../datasources/graphDbDuplicateCollections'
 import graphDbRelatedCollectionsSource from '../../../datasources/graphDbRelatedCollections'
 import gridSource from '../../../datasources/grid'
-import maxItemsPerOrderSource from '../../../datasources/maxItemsPerOrder'
 import permissionSource from '../../../datasources/permission'
 import providerSource from '../../../datasources/provider'
 import serviceDraftSource from '../../../datasources/serviceDraft'
@@ -85,12 +84,6 @@ import {
 } from '../../../datasources/draft'
 
 import {
-  deleteOrderOption as orderOptionSourceDelete,
-  fetchOrderOption as orderOptionSourceFetch,
-  ingestOrderOption as orderOptionSourceIngest
-} from '../../../datasources/orderOption'
-
-import {
   createGroup as groupSourceCreate,
   deleteGroup as groupSourceDelete,
   fetchGroup as groupSourceFetch,
@@ -140,10 +133,6 @@ export const buildContextValue = (extraContext) => ({
     groupSourceListMembers,
     groupSourceSearch,
     groupSourceUpdate,
-    maxItemsPerOrderSource,
-    orderOptionSourceDelete,
-    orderOptionSourceFetch,
-    orderOptionSourceIngest,
     permissionSource,
     providerSource,
     serviceDraftSource,

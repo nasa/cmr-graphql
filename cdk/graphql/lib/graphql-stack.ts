@@ -42,7 +42,6 @@ const environment = {
   ummCitationVersion: '1.0.0',
   ummCollectionVersion: '1.18.7',
   ummGranuleVersion: '1.6.5',
-  ummOrderOptionVersion: '1.0.0',
   ummServiceVersion: '1.5.4',
   ummSubscriptionVersion: '1.1.1',
   ummToolVersion: '1.2.0',

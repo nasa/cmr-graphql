@@ -5,7 +5,6 @@ Associations are supported between any of the following concepts, and can be mad
 - Variable
 - Service
 - Collections
-- Order Options
 """
 type AssociationMutationResponse {
   "The unique id assigned to a CMR concept."
