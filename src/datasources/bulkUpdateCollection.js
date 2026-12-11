@@ -53,7 +53,15 @@ const validateCollectionProgressUpdate = (updateField, updateType, findValue, up
 
   // Validate updateValue structure and content
   if (updateValue && typeof updateValue === 'object' && updateValue.CollectionProgress) {
+    // Require string type before mapping to prevent type coercion attacks
+    if (typeof updateValue.CollectionProgress !== 'string') {
+      throw new Error(
+        'CollectionProgress value must be a string (e.g., "ACTIVE" or "NOT_PROVIDED")'
+      )
+    }
+
     const mappedValue = mapCollectionProgressValue(updateValue.CollectionProgress)
+
     if (!VALID_COLLECTION_PROGRESS_VALUES.includes(mappedValue)) {
       throw new Error(
         `Invalid CollectionProgress value: "${updateValue.CollectionProgress}". Valid values are: ${VALID_COLLECTION_PROGRESS_VALUES.join(', ')}`
@@ -68,7 +76,15 @@ const validateCollectionProgressUpdate = (updateField, updateType, findValue, up
   // Validate findValue for FIND_AND_REPLACE
   if (updateType === 'FIND_AND_REPLACE') {
     if (findValue && typeof findValue === 'object' && findValue.CollectionProgress) {
+      // Require string type before mapping to prevent type coercion attacks
+      if (typeof findValue.CollectionProgress !== 'string') {
+        throw new Error(
+          'CollectionProgress value in findValue must be a string (e.g., "ACTIVE" or "NOT_PROVIDED")'
+        )
+      }
+
       const mappedValue = mapCollectionProgressValue(findValue.CollectionProgress)
+
       if (!VALID_COLLECTION_PROGRESS_VALUES.includes(mappedValue)) {
         throw new Error(
           `Invalid CollectionProgress value in findValue: "${findValue.CollectionProgress}". Valid values are: ${VALID_COLLECTION_PROGRESS_VALUES.join(', ')}`
