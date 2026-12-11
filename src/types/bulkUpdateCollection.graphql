@@ -38,7 +38,8 @@ enum CollectionProgressEnum {
   PLANNED
   COMPLETE
   DEPRECATED
-  "NOT PROVIDED"
+  "Represents the literal string value 'NOT PROVIDED' in CMR"
+  NOT_PROVIDED
   PREPRINT
   INREVIEW
   SUPERSEDED

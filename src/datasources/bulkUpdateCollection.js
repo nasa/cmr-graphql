@@ -15,10 +15,23 @@ const VALID_COLLECTION_PROGRESS_VALUES = [
   'SUPERSEDED'
 ]
 
+// Map GraphQL enum values to CMR literal values
+const COLLECTION_PROGRESS_ENUM_MAP = {
+  NOT_PROVIDED: 'NOT PROVIDED'
+}
+
 const COLLECTION_PROGRESS_ALLOWED_UPDATE_TYPES = [
   'CLEAR_ALL_AND_REPLACE',
   'FIND_AND_REPLACE'
 ]
+
+/**
+ * Converts GraphQL enum value to CMR literal value
+ * Most values pass through unchanged, but NOT_PROVIDED maps to 'NOT PROVIDED'
+ * @param {String} value The GraphQL enum value
+ * @returns {String} The CMR literal value
+ */
+const mapCollectionProgressValue = (value) => COLLECTION_PROGRESS_ENUM_MAP[value] || value
 
 /**
  * Validates COLLECTION_PROGRESS update constraints
@@ -40,7 +53,8 @@ const validateCollectionProgressUpdate = (updateField, updateType, findValue, up
 
   // Validate updateValue structure and content
   if (updateValue && typeof updateValue === 'object' && updateValue.CollectionProgress) {
-    if (!VALID_COLLECTION_PROGRESS_VALUES.includes(updateValue.CollectionProgress)) {
+    const mappedValue = mapCollectionProgressValue(updateValue.CollectionProgress)
+    if (!VALID_COLLECTION_PROGRESS_VALUES.includes(mappedValue)) {
       throw new Error(
         `Invalid CollectionProgress value: "${updateValue.CollectionProgress}". Valid values are: ${VALID_COLLECTION_PROGRESS_VALUES.join(', ')}`
       )
@@ -54,7 +68,8 @@ const validateCollectionProgressUpdate = (updateField, updateType, findValue, up
   // Validate findValue for FIND_AND_REPLACE
   if (updateType === 'FIND_AND_REPLACE') {
     if (findValue && typeof findValue === 'object' && findValue.CollectionProgress) {
-      if (!VALID_COLLECTION_PROGRESS_VALUES.includes(findValue.CollectionProgress)) {
+      const mappedValue = mapCollectionProgressValue(findValue.CollectionProgress)
+      if (!VALID_COLLECTION_PROGRESS_VALUES.includes(mappedValue)) {
         throw new Error(
           `Invalid CollectionProgress value in findValue: "${findValue.CollectionProgress}". Valid values are: ${VALID_COLLECTION_PROGRESS_VALUES.join(', ')}`
         )
@@ -219,6 +234,25 @@ export const createBulkUpdateCollectionTask = async (args, context) => {
     // Validate COLLECTION_PROGRESS constraints
     validateCollectionProgressUpdate(updateField, updateType, findValue, updateValue)
 
+    // Transform CollectionProgress enum values to CMR literal values
+    let transformedFindValue = findValue
+    let transformedUpdateValue = updateValue
+    if (updateField === 'COLLECTION_PROGRESS') {
+      if (findValue && findValue.CollectionProgress) {
+        transformedFindValue = {
+          ...findValue,
+          CollectionProgress: mapCollectionProgressValue(findValue.CollectionProgress)
+        }
+      }
+
+      if (updateValue && updateValue.CollectionProgress) {
+        transformedUpdateValue = {
+          ...updateValue,
+          CollectionProgress: mapCollectionProgressValue(updateValue.CollectionProgress)
+        }
+      }
+    }
+
     const data = {
       'concept-ids': conceptIds,
       'update-field': updateField,
@@ -226,8 +260,8 @@ export const createBulkUpdateCollectionTask = async (args, context) => {
     }
 
     if (name) data.name = name
-    if (findValue) data['find-value'] = findValue
-    if (updateValue) data['update-value'] = updateValue
+    if (transformedFindValue) data['find-value'] = transformedFindValue
+    if (transformedUpdateValue) data['update-value'] = transformedUpdateValue
 
     const { data: responseData } = await cmrIngest({
       conceptType: CONCEPT_TYPE,
