@@ -24,11 +24,24 @@ enum BulkUpdateCollectionUpdateType {
 
 "The collection field being updated during a collection bulk update."
 enum BulkUpdateCollectionUpdateField {
+  COLLECTION_PROGRESS
   SCIENCE_KEYWORDS
   LOCATION_KEYWORDS
   DATA_CENTERS
   PLATFORMS
   INSTRUMENTS
+}
+
+"The progress status of a collection. Used when updating COLLECTION_PROGRESS via bulk update operations."
+enum CollectionProgressEnum {
+  ACTIVE
+  PLANNED
+  COMPLETE
+  DEPRECATED
+  "NOT PROVIDED"
+  PREPRINT
+  INREVIEW
+  SUPERSEDED
 }
 
 "The status of a single collection as part of a bulk update task."
@@ -128,7 +141,7 @@ type Query {
 }
 
 type Mutation {
-  "Initiate a bulk update of multiple collections belonging to a provider."
+  "Initiate a bulk update of multiple collections belonging to a provider. Note: When updating COLLECTION_PROGRESS, only CLEAR_ALL_AND_REPLACE and FIND_AND_REPLACE update types are supported, and the findValue and updateValue must be JSON objects with a CollectionProgress key (e.g., {\"CollectionProgress\": \"ACTIVE\"})."
   createBulkUpdateCollectionTask (
     "The provider the collections being updated belong to."
     providerId: String!
@@ -139,16 +152,16 @@ type Mutation {
     "An optional name used to identify the task. Must be unique within a provider."
     name: String
 
-    "The type of update to perform."
+    "The type of update to perform. For COLLECTION_PROGRESS updates, only CLEAR_ALL_AND_REPLACE and FIND_AND_REPLACE are supported."
     updateType: BulkUpdateCollectionUpdateType!
 
     "The collection field being updated."
     updateField: BulkUpdateCollectionUpdateField!
 
-    "UMM-JSON representation of the data to find. Required for FIND_AND_REPLACE, FIND_AND_UPDATE, FIND_AND_UPDATE_HOME_PAGE_URL, and FIND_AND_REMOVE update types."
+    "UMM-JSON representation of the data to find. Required for FIND_AND_REPLACE, FIND_AND_UPDATE, FIND_AND_UPDATE_HOME_PAGE_URL, and FIND_AND_REMOVE update types. For COLLECTION_PROGRESS updates, this must be an object with a CollectionProgress key (e.g., {\"CollectionProgress\": \"ACTIVE\"})."
     findValue: JSON
 
-    "UMM-JSON representation of the update to make. Required for all update types except FIND_AND_REMOVE."
+    "UMM-JSON representation of the update to make. Required for all update types except FIND_AND_REMOVE. For COLLECTION_PROGRESS updates, this must be an object with a CollectionProgress key (e.g., {\"CollectionProgress\": \"ACTIVE\"})."
     updateValue: JSON
   ): BulkUpdateCollectionTaskMutationResponse
 }
