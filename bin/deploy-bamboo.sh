@@ -44,6 +44,8 @@ dockerRun() {
     -e "GRAPHDB_PATH=$bamboo_GRAPHDB_PATH" \
     -e "GRAPHDB_PORT=$bamboo_GRAPHDB_PORT" \
     -e "GRAPHDB_ENABLED=$bamboo_GRAPHDB_ENABLED" \
+    -e "GRAPHDB_IAM_AUTH=${bamboo_GRAPHDB_IAM_AUTH:-false}" \
+    -e "GRAPHDB_ROLE_ARN=${bamboo_GRAPHDB_ROLE_ARN:-}" \
     -e "GTM_ID=$bamboo_GTM_ID" \
     -e "LAMBDA_TIMEOUT=$bamboo_LAMBDA_TIMEOUT" \
     -e "LOG_DESTINATION_ARN=$bamboo_LOG_DESTINATION_ARN" \
