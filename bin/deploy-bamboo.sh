@@ -32,9 +32,7 @@ dockerRun() {
     -e "AWS_SECRET_ACCESS_KEY=$bamboo_AWS_SECRET_ACCESS_KEY" \
     -e "CLOUDFRONT_BUCKET_NAME=$bamboo_CLOUDFRONT_BUCKET_NAME" \
     -e "CMR_ROOT_URL=$bamboo_CMR_ROOT_URL" \
-    -e "DMMT_SSL_CERT=$bamboo_DMMT_SSL_CERT" \
     -e "DOCKER_DEFAULT_PLATFORM=linux/amd64" \
-    -e "DRAFT_MMT_ROOT_URL=$bamboo_DRAFT_MMT_ROOT_URL" \
     -e "EDL_CLIENT_ID=$bamboo_EDL_CLIENT_ID" \
     -e "EDL_UID=$bamboo_EDL_UID" \
     -e "EDL_JWK=$bamboo_EDL_JWK" \

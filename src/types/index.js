@@ -5,7 +5,6 @@ import association from './association.graphql'
 import bulkUpdateCollection from './bulkUpdateCollection.graphql'
 import collection from './collection.graphql'
 import collectionDraft from './collectionDraft.graphql'
-import collectionDraftProposal from './collectionDraftProposal.graphql'
 import citation from './citation.graphql'
 import dataQualitySummary from './dataQualitySummary.graphql'
 import draft from './draft.graphql'
@@ -33,7 +32,6 @@ export default mergeTypeDefs(
     bulkUpdateCollection,
     collection,
     collectionDraft,
-    collectionDraftProposal,
     citation,
     dataQualitySummary,
     draft,
