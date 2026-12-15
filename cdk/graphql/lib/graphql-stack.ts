@@ -22,10 +22,8 @@ const {
 const runtime = lambda.Runtime.NODEJS_22_X;
 const environment = {
   cmrRootUrl: process.env.CMR_ROOT_URL || 'https://cmr.sit.earthdata.nasa.gov',
-  draftMmtRootUrl: process.env.DRAFT_MMT_ROOT_URL || 'https://draftmmt.sit.earthdata.nasa.gov',
   mmtRootUrl: process.env.MMT_ROOT_URL || 'https://mmt.sit.earthdata.nasa.gov',
   ursRootUrl: process.env.URS_ROOT_URL || 'https://sit.urs.earthdata.nasa.gov',
-  dmmtSslCert: process.env.DMMT_SSL_CERT!,
   edlClientId: process.env.EDL_CLIENT_ID!,
   edlUid: process.env.EDL_UID!,
   edlPassword: process.env.EDL_PASSWORD!,

@@ -35,7 +35,6 @@ import {
   fetchBulkUpdateCollectionTask as bulkUpdateCollectionTaskSourceFetch,
   fetchBulkUpdateCollectionTasks as bulkUpdateCollectionTasksSourceFetch
 } from '../datasources/bulkUpdateCollection'
-import collectionDraftProposalSource from '../datasources/collectionDraftProposal'
 import collectionDraftSource from '../datasources/collectionDraft'
 import collectionVariableDraftsSource from '../datasources/collectionVariableDrafts'
 import dataQualitySummarySource from '../datasources/dataQualitySummary'
@@ -238,7 +237,6 @@ export default startServerAndCreateLambdaHandler(
           citationSourceDelete,
           citationSourceFetch,
           citationSourceRestoreRevision,
-          collectionDraftProposalSource,
           collectionDraftSource,
           collectionSourceDelete,
           collectionSourceFetch,
