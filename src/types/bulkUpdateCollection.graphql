@@ -30,6 +30,7 @@ enum BulkUpdateCollectionUpdateField {
   DATA_CENTERS
   PLATFORMS
   INSTRUMENTS
+  RELATED_URLS
 }
 
 "The progress status of a collection. Used when updating COLLECTION_PROGRESS via bulk update operations."
