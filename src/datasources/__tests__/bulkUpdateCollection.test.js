@@ -515,6 +515,45 @@ describe('bulkUpdateCollection', () => {
           })
         })
       })
+
+      describe('when adding a related url', () => {
+        test('returns the new task id', async () => {
+          nock(/example-cmr/)
+            .defaultReplyHeaders({
+              'CMR-Took': 7,
+              'CMR-Request-Id': 'abcd-1234-efgh-5678'
+            })
+            .post('/ingest/providers/MMT_2/bulk-update/collections', {
+              'concept-ids': ['C1200483944-MMT_2'],
+              'update-type': 'ADD_TO_EXISTING',
+              'update-field': 'RELATED_URLS',
+              'update-value': {
+                URL: 'https://example.com',
+                Type: 'GET DATA',
+                URLContentType: 'DistributionURL'
+              }
+            })
+            .reply(200, {
+              'task-id': 1646
+            })
+
+          const response = await createBulkUpdateCollectionTask({
+            providerId: 'MMT_2',
+            conceptIds: ['C1200483944-MMT_2'],
+            updateType: 'ADD_TO_EXISTING',
+            updateField: 'RELATED_URLS',
+            updateValue: {
+              URL: 'https://example.com',
+              Type: 'GET DATA',
+              URLContentType: 'DistributionURL'
+            }
+          }, context)
+
+          expect(response).toEqual({
+            taskId: '1646'
+          })
+        })
+      })
     })
 
     describe('when the request fails', () => {
