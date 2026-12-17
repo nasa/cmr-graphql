@@ -6,6 +6,7 @@ export interface GraphqlInfrastructureStackProps extends cdk.StackProps {
 }
 
 const {
+  GRAPHDB_ROLE_ARN = '',
   STAGE_NAME = 'dev',
   VPC_ID = 'local-vpc',
 } = process.env;
@@ -63,6 +64,23 @@ export class GraphqlInfrastructureStack extends cdk.Stack {
             ],
           },
         },
+        // Lets GraphQL assume the read only GraphDB role in the CMR account, which it uses to
+        // sign requests to Neptune when IAM authentication is on
+        ...(GRAPHDB_ROLE_ARN ? [{
+          policyName: 'GraphDbAssumeRole',
+          policyDocument: {
+            Version: '2012-10-17',
+            Statement: [
+              {
+                Effect: 'Allow',
+                Action: [
+                  'sts:AssumeRole',
+                ],
+                Resource: GRAPHDB_ROLE_ARN,
+              },
+            ],
+          },
+        }] : []),
       ],
     });
 
