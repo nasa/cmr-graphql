@@ -2,6 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import { SecurityGroup, Vpc } from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as lambdaNode from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 
 import { application } from '@edsc/cdk-utils';
@@ -19,7 +20,7 @@ const {
   NODE_ENV = 'development',
   STAGE_NAME = 'dev',
 } = process.env;
-const runtime = lambda.Runtime.NODEJS_22_X;
+const runtime = lambda.Runtime.NODEJS_26_X;
 const environment = {
   cmrRootUrl: process.env.CMR_ROOT_URL || 'https://cmr.sit.earthdata.nasa.gov',
   mmtRootUrl: process.env.MMT_ROOT_URL || 'https://mmt.sit.earthdata.nasa.gov',
@@ -60,7 +61,10 @@ const bundling = {
     '.gql': 'text'
   },
   // TODO exlude aws-sdk?
-  externalModules: ['@aws-sdk/*']
+  externalModules: ['@aws-sdk/*'],
+  format: lambdaNode.OutputFormat.ESM,
+  mainFields: ['module', 'main'],
+  banner: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
 }
 
 /**
