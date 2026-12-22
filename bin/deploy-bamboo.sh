@@ -12,7 +12,7 @@ cat <<EOF > .dockerignore
 EOF
 
 cat <<EOF > Dockerfile
-FROM node:22
+FROM node:26-bookworm
 COPY . /build
 WORKDIR /build
 RUN apt-get update
