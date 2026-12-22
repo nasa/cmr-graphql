@@ -85,7 +85,7 @@
     "dataloader": "^2.2.2",
     "esbuild": "^0.28.2",
     "graphql": "^16.8.1",
-    "graphql-parse-resolve-info": "^4.13.0",
+    "graphql-parse-resolve-info": "^4.14.1",
     "graphql-tag": "^2.12.6",
     "graphql-type-json": "^0.3.2",
     "jsonwebtoken": "^9.0.2",
@@ -96,9 +96,6 @@
     "uuid": "^9.0.1"
   },
   "overrides": {
-    "graphql-parse-resolve-info": {
-      "graphql": "$graphql"
-    },
     "@apollo/protobufjs": "1.2.8"
   }
 }
