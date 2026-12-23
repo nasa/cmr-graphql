@@ -24,11 +24,26 @@ enum BulkUpdateCollectionUpdateType {
 
 "The collection field being updated during a collection bulk update."
 enum BulkUpdateCollectionUpdateField {
+  COLLECTION_PROGRESS
   SCIENCE_KEYWORDS
   LOCATION_KEYWORDS
   DATA_CENTERS
   PLATFORMS
   INSTRUMENTS
+  RELATED_URLS
+}
+
+"The progress status of a collection. Used when updating COLLECTION_PROGRESS via bulk update operations."
+enum CollectionProgressEnum {
+  ACTIVE
+  PLANNED
+  COMPLETE
+  DEPRECATED
+  "Represents the literal string value 'NOT PROVIDED' in CMR"
+  NOT_PROVIDED
+  PREPRINT
+  INREVIEW
+  SUPERSEDED
 }
 
 "The status of a single collection as part of a bulk update task."
