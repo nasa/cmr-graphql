@@ -63,7 +63,6 @@ const bundling = {
   // TODO exlude aws-sdk?
   externalModules: ['@aws-sdk/*'],
   format: lambdaNode.OutputFormat.ESM,
-  mainFields: ['module', 'main'],
   banner: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
 }
 
