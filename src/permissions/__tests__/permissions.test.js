@@ -7,6 +7,7 @@ import permissions from '../index'
 import { canCreateProviderGroups } from '../acls/canCreateProviderGroups'
 import { canCreateSystemGroups } from '../acls/canCreateSystemGroups'
 import { canReadGroup } from '../acls/canReadGroup'
+import { canUpdateGroup } from '../acls/canUpdateGroup'
 import { canReadProviderGroups } from '../acls/canReadProviderGroups'
 import { canReadSystemGroups } from '../acls/canReadSystemGroups'
 
@@ -48,8 +49,7 @@ describe('permissions', () => {
         ),
         updateGroup: race(
           isLocalMMT,
-          canCreateProviderGroups,
-          canCreateSystemGroups,
+          canUpdateGroup
         )
       }
     })
