@@ -7,6 +7,7 @@ import {
 import { canCreateProviderGroups } from './acls/canCreateProviderGroups'
 import { canCreateSystemGroups } from './acls/canCreateSystemGroups'
 import { canReadGroup } from './acls/canReadGroup'
+import { canUpdateGroup } from './acls/canUpdateGroup'
 import { canReadProviderGroups } from './acls/canReadProviderGroups'
 import { canReadSystemGroups } from './acls/canReadSystemGroups'
 
@@ -39,8 +40,7 @@ const permissions = shield(
       ),
       updateGroup: race(
         isLocalMMT,
-        canCreateProviderGroups,
-        canCreateSystemGroups,
+        canUpdateGroup
       )
     }
   },
